@@ -56,7 +56,7 @@ main{gap:0}#top{margin-bottom:clamp(92px,21vh,165px)}
 <canvas id="room" aria-hidden="true"></canvas>
 <main>
 <div id="top"><header id="slide"><h1>Who’s Bored?</h1><p id="info"></p></header>
-<form id="code"><label for="c">Got a Noodle Brawl room code?</label><div><input id="c" maxlength="5" autocomplete="off" spellcheck="false" placeholder="5 letters"><button>Join</button></div><p id="err" role="alert"></p></form></div>
+<form id="code"><label for="c">Got a friend’s room code?</label><div><input id="c" maxlength="5" autocomplete="off" spellcheck="false" placeholder="5 letters"><button>Join</button></div><p id="err" role="alert"></p></form></div>
 <section id="rows"></section>
 <p id="keys"><kbd>Enter</kbd> play &nbsp; <kbd>C</kbd> type a code</p>
 </main>
@@ -84,7 +84,7 @@ pick(0);
 
 $('code').onsubmit=e=>{e.preventDefault();const v=$('c').value.trim().toUpperCase();
   if(!/^[A-Z]{5}$/.test(v)){$('err').textContent='Codes are 5 letters.';$('c').focus();return}
-  location.href=GAMES.find(g=>g.rooms).url+'#'+v};
+  location.href=(GAMES.find(g=>g.rooms&&v.startsWith(g.rooms))||GAMES.find(g=>g.rooms==='')).url+'#'+v};
 $('c').oninput=()=>$('err').textContent='';
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
