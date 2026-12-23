@@ -298,6 +298,7 @@ let LAG=0;const say=t=>{$('msg').textContent=t||''},send=(c,m)=>{const s=JSON.st
 const script=(src,ms)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e);if(ms)setTimeout(no,ms)});
 const lib=async()=>{if(!window.Peer)await script('peerjs.min.js');if(!window.RELAY&&!local)try{await script('https://swanrox.github.io/noodle-brawl/relay.js',5000)}catch(e){}};
 const popts=()=>{const r=window.RELAY||{},h=String(r.server||'').trim().replace(/^turns?:/,'').replace(/\?.*$/,'');return{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},...(h&&r.username?[{urls:['turn:'+h+'?transport=udp','turn:'+h+'?transport=tcp'],username:String(r.username).trim(),credential:String(r.password).trim()}]:[])]},...(local?{host:location.hostname,port:9000,path:'/'}:{})}};
+const ding=()=>{snd(660,.2,.28,'triangle',1);setTimeout(()=>snd(990,.4,.28,'triangle',1),150)};
 const BOTS=['Easy','Medium','Hard','No bots'];
 const room=(L,isHost,on)=>{
   $('lc').textContent=L.code;$('ll').textContent='';L.p.forEach(([n,t],i)=>{const d=document.createElement('div'),c=document.createElement('i'),b=document.createElement('b'),s=document.createElement('span');c.style.background=L.tm?TC[t]:COL[i%6];b.textContent=n;s.textContent=[L.tm?TN[t]+' team':'',i?'':'host',i===L.me?'you':''].filter(Boolean).join(', ');d.append(c,b,s);$('ll').append(d)});
@@ -316,7 +317,7 @@ const host=async()=>{
   const late=c=>{let p=G.ps.find(p=>p.bot);if(p)Object.assign(p,{n:c.name,k:0,d:0,g:'tomato',am:1/0,jar:0,ex:0,ey:0});else{let i=0;while(G.ps.some(q=>q.i===i))i++;const n=t=>G.ps.filter(p=>p.tm===t).length;p=mkChef(i,c.name,false,G.tm&&n(1)<n(0)?1:0);p.x=SPAWN[i][0];p.y=SPAWN[i][1];G.ps.push(p)}c.tm=p.tm;init(c,p);all({t:'who',ps:roster()})};
   const gone=c=>{if(!conns.delete(c.c))return;const p=c.p;if(p&&G&&!G.over&&G.ps.includes(p)){if(G.fill)Object.assign(p,{rem:false,bot:true,n:botName(G),g:'tomato',am:1/0,vx:0,vy:0});else{(G.gone??=[0,0])[p.tm]+=p.k;G.ps=G.ps.filter(q=>q!==p)}all({t:'who',ps:roster(),g:G.gone})}if(c.name){if(G&&!G.over)note(c.name+' left');else if(st==='lobby')lobby()}};
   const hear=(c,m)=>{c.seen=performance.now();const p=c.p;
-    if(m.t==='hi'&&!c.name){const n=t=>people().filter(q=>q[1]===t).length;c.tm=n(1)<n(0)?1:0;c.name=clean(m.name);snd(500,.15,.12,'triangle',1.8);if(G&&!G.over){late(c);note(c.name+' joined')}else if(st==='lobby')lobby();else send(c.c,{t:'lobby',code,p:people(),tm,bots,me:named().indexOf(c)+1})}
+    if(m.t==='hi'&&!c.name){const n=t=>people().filter(q=>q[1]===t).length;c.tm=n(1)<n(0)?1:0;c.name=clean(m.name);ding();if(G&&!G.over){late(c);note(c.name+' joined')}else if(st==='lobby')lobby();else send(c.c,{t:'lobby',code,p:people(),tm,bots,me:named().indexOf(c)+1})}
     else if(m.t==='team'&&c.name){c.tm=1-c.tm;if(st==='lobby')lobby()}
     else if(m.t==='p'){if(num(m.r))c.rtt=cl(m.r,0,1000);send(c.c,{t:'p',n:m.n})}
     else if(!p||!G||G.over||p.dead||m.e!==p.d)return;
@@ -337,7 +338,7 @@ const host=async()=>{
 const join=async code=>{
   code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code)){say('Codes are 5 letters.');return}
   sound();say('Joining '+code+'…');try{await lib()}catch(e){say('Couldn’t load the connection code. Check your internet.');return}
-  const peer=new Peer(popts());let c=null,off=null,jit=.02,sT=0,pT=1,done=false;
+  const peer=new Peer(popts());let c=null,off=null,jit=.02,sT=0,pT=1,done=false,crowd=0;
   const quit=t=>{if(done)return;done=true;clearTimeout(timer);try{peer.destroy()}catch(e){}if(net===me0)toMenu();$('fb').hidden=false;say(t)};
   const timer=setTimeout(()=>quit('Couldn’t connect. The host may have closed the game, or one of your networks blocks it. Try another Wi-Fi or a hotspot.'),15000);
   const who=l=>{G.ps=l.map(([i,n,b,t])=>{const p=G.ps.find(q=>q.i===i)||Object.assign(mkChef(i,'',false,t),{buf:[]});p.n=clean(n);p.bot=!!b;p.tm=t?1:0;return p})};
@@ -348,7 +349,7 @@ const join=async code=>{
   const hear=m=>{
     if(m.t==='no'){quit('That kitchen is full.');return}
     if(m.t==='p'){const r=performance.now()-m.n;me0.ping=me0.ping?me0.ping*.8+r*.2:r;return}
-    if(m.t==='lobby'){clearTimeout(timer);net=me0;room({code,p:(Array.isArray(m.p)?m.p:[]).slice(0,6).map(q=>[clean(q[0]),q[1]?1:0]),tm:m.tm,bots:m.bots,me:m.me},false);return}
+    if(m.t==='lobby'){clearTimeout(timer);net=me0;if(crowd&&m.p.length>crowd)ding();crowd=m.p.length;room({code,p:(Array.isArray(m.p)?m.p:[]).slice(0,6).map(q=>[clean(q[0]),q[1]?1:0]),tm:m.tm,bots:m.bots,me:m.me},false);return}
     if(m.t==='init'){clearTimeout(timer);net=me0;myI=m.i;off=null;const g=newGame(m.lv,true,{bots:false,tm:m.tm});g.ps=[];g.now=m.T;g.t=m.left;g.wait=m.wait;g.pads.forEach(q=>q.t=9);begin(g);who(m.ps);for(const p of G.ps)p.fresh=1;rows(m.h,m.T);goo(m.m);say('');return}
     if(!G||G.over)return;
     if(m.t==='who'){who(m.ps);if(m.g)G.gone=m.g;return}
