@@ -16,13 +16,13 @@ table{width:100%;border-collapse:collapse;margin:0 0 14px}td,th{padding:4px 6px;
 body{-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.veil{touch-action:pan-y}input{-webkit-user-select:text;user-select:text}
 #pad{display:none}.touch.playing #pad{display:block}.touch .kb{display:none}body:not(.touch) .tp{display:none}
 .stk,.jb,#tpz{position:fixed;border:3px solid #33211a;border-radius:50%;color:#33211a;font-weight:900;display:grid;place-items:center;pointer-events:none}
-.stk{width:112px;height:112px;margin:-56px 0 0 -56px;background:#fff7e644;border-color:#fff7e6aa;color:#fff7e6;font-size:14px}.stk i{position:absolute;width:50px;height:50px;border-radius:50%;background:#fff7e6;border:3px solid #33211a;opacity:.9}
+.stk{width:112px;height:112px;margin:-56px 0 0 -56px;background:#fff7e644;border-color:#fff7e6aa;color:#fff7e6;font-size:14px}.stk i{position:absolute;display:grid;place-items:center;font-style:normal;font-size:12px;color:#33211a;width:52px;height:52px;border-radius:50%;background:#fff7e6;border:3px solid #33211a;opacity:.9}
 .jb{width:66px;height:66px;font-size:15px;background:#f2c437;pointer-events:auto}#js{background:#8a4a1a;color:#fff}.jb.no{opacity:.4}.jb.hold{outline:5px solid #1c6fd0}
 #tpz{width:46px;height:46px;background:#fff7e6;pointer-events:auto;border-radius:12px;min-height:0;padding:0;font-size:16px;left:calc(12px + env(safe-area-inset-left));top:12px}
 @media(orientation:portrait){#tpz{top:auto;bottom:14px;left:calc(50% - 23px)}}
 @media(orientation:landscape){.up{display:none}}@media(max-height:500px){.touch .veil{padding:6px}.touch .card{width:min(660px,100%);padding:8px 18px;font-size:14px;line-height:1.35}.touch h1{font-size:28px}.touch .card p{margin-bottom:7px}.touch #menu h1+p{display:none}.touch .row{margin-bottom:6px}.touch .fr{margin-top:6px;padding-top:6px}.touch button{min-height:38px}.touch .lab{margin:4px 0 3px}.touch .bar{padding:4px 4px 4px 12px;margin-bottom:8px}.touch .bar b{font-size:28px}}
 #menu:has(#fb:not([hidden])) :is(dl,.how,#lv,#play){display:none}#menu:has(#fb:not([hidden])) .fr{border:0;margin:0;padding:0}
-</style></head><body><canvas id="c"></canvas><div id="pad"><div class="stk" id="sl">Move<i></i></div><div class="stk" id="sr">Throw<i></i></div><div class="jb" id="jo" data-k="oil">Oil</div><div class="jb" id="js" data-k="syrup">Syrup</div><button id="tpz" aria-label="Pause">II</button></div>
+</style></head><body><canvas id="c"></canvas><div id="pad"><div class="stk" id="sl"><i>Move</i></div><div class="stk" id="sr"><i>Throw</i></div><div class="jb" id="jo" data-k="oil">Oil</div><div class="jb" id="js" data-k="syrup">Syrup</div><button id="tpz" aria-label="Pause">II</button></div>
 <div class="veil" id="menu"><div class="card"><h1>Food Fight</h1><p>3 minutes, most knockouts wins, and the last 30 seconds count double. Mess up the floor, then hit whoever’s stuck in it.</p>
 <div class="row" id="lv"><button data-l="0">Easy (1)</button><button data-l="1">Medium (2)</button><button data-l="2">Hard (3)</button></div>
 <p class="tp how"><b>Left thumb</b> moves, <b>right thumb</b> aims and throws. Hold <b>Oil</b> or <b>Syrup</b>, drag to aim, let go to throw. <span class="up">Turn your phone sideways.</span></p><dl class="kb"><dt>WASD</dt><dd>Move</dd><dt>Mouse</dt><dd>Aim, hold click to throw</dd><dt>Q (or Space)</dt><dd>Oil. Hold to aim, let go to throw</dd><dt>E (or right click)</dt><dd>Syrup, same thing</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound</dd></dl>
@@ -166,7 +166,7 @@ const paint=()=>{const f=floor.getContext('2d');floor.width=W*S;floor.height=H*S
 // phones often claim more room than you can see, so take the smallest answer
 const view=()=>{const v=window.visualViewport,d=document.documentElement;return[Math.min(innerWidth,d.clientWidth||1e9,v?v.width*v.scale:1e9),Math.min(innerHeight,d.clientHeight||1e9,v?v.height*v.scale:1e9)]};
 let seen='';
-const size=()=>{const [w,h]=view(),L=w>h,s=touch?L?Math.min((w-284)/W,(h-22)/(H+TOP+BOT)):Math.min(w/W,(h-214)/(H+TOP+BOT)):Math.min(w/W,h/(H+TOP+BOT));const D=Math.min(devicePixelRatio||1,touch?sharp:1.5,Math.max(1,(touch?1700:9999)/(W*s)));seen=w+'x'+h;S=Math.max(.1,s)*D;
+const size=()=>{const [w,h]=view(),L=w>h,s=touch?L?Math.min((w-284)/W,(h-22)/(H+TOP+BOT)):Math.min(w/W,(h-222)/(H+TOP+BOT)):Math.min(w/W,h/(H+TOP+BOT));const D=Math.min(devicePixelRatio||1,touch?sharp:1.5,Math.max(1,(touch?1700:9999)/(W*s)));seen=w+'x'+h;S=Math.max(.1,s)*D;
   const cw=W*S/D,ch=(H+TOP+BOT)*S/D;cv.width=W*S;cv.height=(H+TOP+BOT)*S;cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=(w-cw)/2+'px';cv.style.top=(touch&&!L?0:(h-ch)/2)+'px';paint()};
 addEventListener('resize',size);size();
 const snd=(f,t,v=.08,ty='triangle',e=.5)=>{if(mute||!ac)return;const o=ac.createOscillator(),q=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f*e),ac.currentTime+t);q.gain.setValueAtTime(v,ac.currentTime);q.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(q).connect(ac.destination);o.start();o.stop(ac.currentTime+t)};
@@ -267,16 +267,20 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Escap
 addEventListener('keyup',e=>{delete keys[e.code];if(/^(Space|KeyQ|KeyE)$/.test(e.code)&&aim===(e.code==='KeyE'?'syrup':'oil')){jar=aim;aim=null}});addEventListener('blur',()=>{if(st==='play'){if(net){keys={};down=false;aim=null}else pause()}});
 const mv=e=>{if(e.pointerType==='touch')return;const b=cv.getBoundingClientRect();mx=(e.clientX-b.left)/b.width*W;my=(e.clientY-b.top)/b.height*(H+TOP+BOT)-TOP};
 addEventListener('pointermove',mv);cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;mv(e);if(st!=='play')return;if(e.button===2)aim='syrup';else down=true});addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(e.button!==2)down=false;else if(aim==='syrup'){jar=aim;aim=null}});addEventListener('contextmenu',e=>e.preventDefault());
-// thumbs: left half moves, right half aims, the jar buttons drag to aim
+// thumbs: fixed sticks, left moves, right aims, the jar buttons drag to aim
 const T={l:null,r:null,j:null,a:0,d:260};
-const place=()=>{const [w,h]=view(),p=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};const L=w>h,e=L?108:84;p($('sl'),L?78:e,h-92);p($('sr'),w-e,h-92);p($('jo'),L?w-112:w-172,h-(L?224:204));p($('js'),L?w-112:w-92,h-(L?300:204))};
+const mid={l:[0,0],r:[0,0]};
+const place=()=>{const [w,h]=view(),L=w>h,m=L?cl(66+(h-283)/2,64,92):92,y=h-m,p=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
+  mid.l=[L?78:84,y];mid.r=[w-84,y];for(const k of 'lr'){p($('s'+k),...mid[k]);if(T[k])[T[k].x0,T[k].y0]=mid[k]}
+  const b=L?cl((y-56-26)/2,42,66):66;for(const k of ['jo','js'])$(k).style.width=$(k).style.height=b+'px';
+  if(L){p($('jo'),w-84-b/2,y-66-b);p($('js'),w-84-b/2,y-74-b*2)}else{p($('jo'),w-172,h-218);p($('js'),w-92,h-218)}};
 const knob=(e,t)=>{const k=e.lastElementChild;if(!t){k.style.transform='';return}const x=t.x-t.x0,y=t.y-t.y0,m=Math.min(1,44/(hyp(x,y)||1));k.style.transform=`translate(${x*m}px,${y*m}px)`};
 const touchOn=()=>{if(touch)return;touch=true;BOT=0;document.body.classList.add('touch');size();place();show(st==='play'?'':st)};
 if(matchMedia('(pointer:coarse)').matches)touchOn();addEventListener('resize',place);
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touchOn();if(st!=='play'||e.target.id==='tpz'||e.target.closest('.veil'))return;e.preventDefault();const t={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY},k=e.target.dataset.k;
-  if(k){if(!T.j){T.j=t;t.k=k;aim=k;e.target.classList.add('hold')}}else{const [w,h]=view(),s=e.clientX<w/2?'l':'r';if(!T[s]){T[s]=t;t.x0=cl(t.x0,70,w-104);t.y0=cl(t.y0,60,h-60);const q=$('s'+s);q.style.left=t.x0+'px';q.style.top=t.y0+'px'}}});
-addEventListener('pointermove',e=>{for(const s of 'lrj'){const t=T[s];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY;if(s!=='j'){const x=t.x-t.x0,y=t.y-t.y0,d=hyp(x,y),[w,h]=view();if(d>58){t.x0=cl(t.x0+x*(1-58/d),70,w-104);t.y0=cl(t.y0+y*(1-58/d),60,h-60);const q=$('s'+s);q.style.left=t.x0+'px';q.style.top=t.y0+'px'}knob($('s'+s),t)}}}});
-const lift=(e,ok)=>{for(const s of 'lrj'){const t=T[s];if(!t||t.id!==e.pointerId)continue;T[s]=null;if(s==='j'){if(ok&&aim===t.k){thumbs();jar=t.k}aim=null;$('jo').classList.remove('hold');$('js').classList.remove('hold')}else{knob($('s'+s),null);if(s==='r')down=false;place()}}};
+  if(k){if(!T.j){T.j=t;t.k=k;aim=k;e.target.classList.add('hold')}}else for(const s of 'lr')if(!T[s]&&hyp(t.x-mid[s][0],t.y-mid[s][1])<115){T[s]=t;[t.x0,t.y0]=mid[s];knob($('s'+s),t);break}});
+addEventListener('pointermove',e=>{for(const s of 'lrj'){const t=T[s];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY;if(s!=='j')knob($('s'+s),t)}}});
+const lift=(e,ok)=>{for(const s of 'lrj'){const t=T[s];if(!t||t.id!==e.pointerId)continue;T[s]=null;if(s==='j'){if(ok&&aim===t.k){thumbs();jar=t.k}aim=null;$('jo').classList.remove('hold');$('js').classList.remove('hold')}else{knob($('s'+s),null);if(s==='r')down=false}}};
 // stop the browser's own swipes from stealing a thumb near the edge
 for(const k of ['touchstart','touchmove'])addEventListener(k,e=>{if(st==='play'&&e.cancelable&&!e.target.closest('button,.veil'))e.preventDefault()},{passive:false});
 const fit=()=>{const [w,h]=view();if(seen!==w+'x'+h){size();place()}};setInterval(fit,400);window.visualViewport?.addEventListener('resize',fit);
