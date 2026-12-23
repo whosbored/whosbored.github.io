@@ -286,7 +286,7 @@ const wear=id=>{skin=id;try{localStorage.setItem('ff.skin',id)}catch(e){}for(con
   for(const b of $('sg').children)b.setAttribute('aria-pressed',b.dataset.id===id);$('sj').innerHTML='<b>'+skinOf(id).n+'.</b> '+skinOf(id).j;net?.skin?.()};
 const wardrobe=()=>{$('sg').textContent='';for(const k of SKINS){if(k.id===SECRET&&!found)continue;const b=document.createElement('button');b.dataset.id=k.id;b.append(pic(k.id,COL[0],76),k.n);b.onclick=()=>wear(k.id);$('sg').append(b)}wear(skin);$('skins').hidden=false;const b=$('sg').querySelector('[aria-pressed=true]');b?.focus({preventScroll:true});b?.scrollIntoView({block:'nearest'})};
 const shut=()=>{$('skins').hidden=true;document.activeElement?.blur()};$('sok').onclick=shut;
-const swan=()=>{if(found)return;found=true;try{localStorage.setItem('ff.swan','1')}catch(e){}sound();snd(330,.18,.2,'sawtooth',.7);setTimeout(()=>snd(300,.3,.22,'sawtooth',.6),170);skin=SECRET;wardrobe()};
+const swan=()=>{typed='';taps=0;found=true;try{localStorage.setItem('ff.swan','1')}catch(e){}sound();snd(330,.18,.2,'sawtooth',.7);setTimeout(()=>snd(300,.3,.22,'sawtooth',.6),170);skin=SECRET;wardrobe()};
 // bots grab whatever nobody else is wearing
 const dress=(G,l)=>{G.ps.forEach((p,i)=>{if(l[i])p.skin=l[i]});for(const p of G.ps)if(!p.skin)p.skin=spare(G)},spare=G=>{const l=SKINS.filter(k=>k.id!==SECRET&&!G.ps.some(p=>p.skin===k.id));return l[Math.random()*l.length|0].id};
 const show=i=>{for(const k of ['menu','pause','end','lobby'])$(k).hidden=k!==i;document.body.classList.toggle('playing',!i);if(touch)for(const b of document.querySelectorAll('button'))if(/ \((Enter|[A-Z1-3])\)$/.test(b.textContent))b.textContent=b.textContent.replace(/ \(.*$/,'')};
@@ -301,7 +301,7 @@ const finish=()=>{if(G.over)return;G.over=true;st='end';endAt=performance.now();
 const pause=()=>{if(st==='play'){st='pause';show('pause');down=false;aim=null;keys={}}else if(st==='pause'){st='play';show('')}};
 const setLv=l=>{lv=l;document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===l))};setLv(1);
 document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>setLv(+b.dataset.l));$('play').onclick=$('again').onclick=start;$('res').onclick=pause;const toMenu=()=>{const n=net;net=null;n?.close();myI=0;st='menu';G=null;aim=null;down=jar=false;show('menu');document.activeElement?.blur()};$('tomenu').onclick=$('quit').onclick=toMenu;
-let typed='';addEventListener('keydown',e=>{if(st!=='menu'&&st!=='lobby'||e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==='swan')swan()});
+let typed='';addEventListener('keydown',e=>{if(st!=='menu'&&st!=='lobby'||e.key.length!==1)return;typed=(typed+(/^Key/.test(e.code)?e.code[3]:e.key).toLowerCase()).slice(-4);if(typed==='swan')swan()});
 let taps=0;for(const h of document.querySelectorAll('#menu h1,#lobby h1'))h.addEventListener('click',()=>{if(++taps>=5)swan()});
 document.querySelectorAll('.skb').forEach(b=>b.onclick=wardrobe);wear(skin);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Escape')e.target.blur();return}
