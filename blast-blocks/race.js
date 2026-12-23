@@ -1,6 +1,6 @@
 // race with friends. same setup as food fight: the host's browser keeps the scores and the clock,
 // everyone plays their own board and just sends it over when it changes
-const PRE='blastblocks1-',V=1,LEN=180,HOLD=3,MAX=6
+const PRE='blastblocks1-',V=2,LEN=180,HOLD=3,MAX=6
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),params=new URLSearchParams(local?location.search:'')
 const raceLen=+params.get('len')||LEN
 let LAG=0
@@ -66,7 +66,7 @@ function begin(o){
   const now=performance.now()
   race={id:o.id,seed:o.seed,start:now+o.wait*1000,end:now+(o.wait+o.left)*1000,unlock:0,ps:new Map(),done:false,tick:99,dirty:true}
   for(const[i,n,r]of o.ps)race.ps.set(i,{n:clean(n),r:row(r)})
-  S=racer(o.seed);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0
+  S=racer(o.seed,int(o.k)&7);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0
   document.body.classList.remove('dead');document.body.classList.add('racing');letgo();hud();view(null);rivals();layout()
 }
 function quitRace(){
@@ -140,11 +140,16 @@ async function host(){
   const list=()=>[[myName(),me.w,me.b],...named().map(c=>[c.name,c.w,c.b])]
   const lobby=()=>{if(race)return;people({code,p:list(),me:0});named().forEach((c,i)=>send(c.c,{t:'lobby',p:list(),me:i+1}))}
   const table=()=>[...race.ps].map(([i,p])=>[i,p.n,i?p.r:mine()])
+  // everyone's own rotation, never the same as someone else's
+  let turns=[]
+  const turn=()=>{const u=[me,...named().filter(c=>c.in)].map(c=>c.k),f=turns.filter(k=>!u.includes(k));return f[0]??0}
   const go=()=>{
     if(race&&!race.over)return
     const seed=Math.random()*2**31|0,ps=[[0,myName()],...named().map(c=>[c.id,c.name])]
-    fin=new Map();begin({id:0,seed,wait:3,left:raceLen,ps})
-    named().forEach(c=>{c.in=true;send(c.c,{t:'go',id:c.id,seed,wait:3,left:raceLen,ps})})
+    turns=[0,1,2,3,4,5,6,7].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);me.k=turns[0]
+    named().forEach((c,i)=>c.k=turns[i+1])
+    fin=new Map();begin({id:0,k:me.k,seed,wait:3,left:raceLen,ps})
+    named().forEach(c=>{c.in=true;send(c.c,{t:'go',id:c.id,k:c.k,seed,wait:3,left:raceLen,ps})})
   }
   const wrap=()=>{
     if(race.over)return
@@ -166,8 +171,8 @@ async function host(){
       c.name=clean(m.name);const was=left.get(c.name.toLowerCase());c.w=was?.w||0;c.b=was?.b||0;left.delete(c.name.toLowerCase());ding()
       if(race&&!race.over&&!race.done){
         const now=performance.now(),wait=Math.max(0,(race.start-now)/1000)
-        race.ps.set(c.id,{n:c.name,r:row()});c.in=true
-        send(c.c,{t:'go',id:c.id,seed:race.seed,wait,left:(race.end-now)/1000-wait,ps:table()});all({t:'who',ps:table()});rivals();note(c.name+' joined',2500)
+        race.ps.set(c.id,{n:c.name,r:row()});c.k=turn();c.in=true
+        send(c.c,{t:'go',id:c.id,k:c.k,seed:race.seed,wait,left:(race.end-now)/1000-wait,ps:table()});all({t:'who',ps:table()});rivals();note(c.name+' joined',2500)
       }else if(race)send(c.c,{t:'lobby',p:list(),me:named().indexOf(c)+1})
       else lobby()
     }
