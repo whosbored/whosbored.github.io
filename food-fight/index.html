@@ -285,7 +285,7 @@ const events=()=>{const me=ME();
   if(e.e==='shoot')e.p===me?play(TOSS[e.w],.8):play(TOSS[e.w],near(e.p)*.35,1,e.p.x);
   if(e.e==='hit'){burst(e.p.x,e.p.y,'#d63a22',3,150);const wet=e.d<8?'drip':splat();if(e.p===me)play('ow',Math.min(1,.4+e.d/40));else if(e.o===me)play(wet,1,e.x?1.15:1);else play(wet,near(e.p)*.35,1,e.p.x);
     if(e.o===me&&e.p!==me){hitT=performance.now()+120;if(e.x&&!(e.p.xt>G.now)){e.p.xt=G.now+.4;txt.push({x:e.p.x,y:e.p.y-50,s:'1.5x',z:24,c:'#d68a00',l:.7})}}if(e.p===me)shake=Math.max(shake,5)}
-  if(e.e==='ko'){burst(e.p.x,e.p.y,cc(e.p),22,330);if(e.o===me&&e.p!==me){txt.push({x:e.p.x,y:e.p.y-30,s:G.t<=30?'KO! +2':'KO!',z:36,c:'#d63a22',l:1});play('ko')}else if(e.p!==me)play('ko',near(e.p)*.3,1,e.p.x);if(e.p===me){shake=12;play('dead')}if(e.o!==e.p&&e.o.skin===SECRET)setTimeout(()=>play('honk',.75),160)}
+  if(e.e==='ko'){burst(e.p.x,e.p.y,cc(e.p),22,330);if(e.o===me&&e.p!==me){txt.push({x:e.p.x,y:e.p.y-30,s:G.t<=30?'KO! +2':'KO!',z:36,c:'#d63a22',l:1});play('ko')}else if(e.p!==me)play('ko',near(e.p)*.3,1,e.p.x);if(e.p===me){shake=12;play('dead')}}
   if(e.e==='slip')play('slip',e.p===me?1:near(e.p)*.4,1,e.p.x);
   if(e.e==='splat'){burst(e.x,e.y,e.c,6,170);play(e.c==='#dba76c'?'clonk':splat(),near(e)*.35,1,e.x)}if(e.e==='jar'){burst(e.x,e.y,'#fff',8,200);play('jar',near(e)*.85,1,e.x)}
   if(e.e==='boom'){burst(e.x,e.y,'#f2607a',26,420);shake=Math.max(shake,8);play('boom',near(e),1,e.x)}
