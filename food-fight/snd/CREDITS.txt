@@ -1,2 +1,3 @@
 Some of these are built from SFX Kit by Wyzowl (https://github.com/wyzowl/sfx-kit), released under CC0 1.0.
+The coin is by Kenney (https://kenney.nl), also CC0 1.0.
 The rest are made from scratch for Food Fight.
