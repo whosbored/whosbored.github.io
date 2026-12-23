@@ -4,5 +4,7 @@ const GAMES=[
 {name:'Noodle Brawl',line:'You’re a noodle in a giant bowl of ramen. Grow long, cut people off, dodge the chopsticks.',
  who:'Solo or up to 8 players',url:'https://swanrox.github.io/noodle-brawl/',shot:'shots/noodle-brawl.webp',glow:'#ff9a3d',rooms:''},
 {name:'Food Fight',line:'Chefs throwing food in a tiny kitchen. Spill oil and syrup, then hit whoever’s stuck in it.',
- who:'Solo or up to 6 players, teams too',url:'food-fight/',shot:'shots/food-fight.webp',glow:'#38b6b8',rooms:'F'}
+ who:'Solo or up to 6 players, teams too',url:'food-fight/',shot:'shots/food-fight.webp',glow:'#38b6b8',rooms:'F'},
+{name:'Blast Blocks',line:'Fit three blocks at a time, clear lines and keep your streak alive. Dress the blocks up however you want.',
+ who:'Solo',url:'blast-blocks/',shot:'shots/blast-blocks.webp',glow:'#b06bff'}
 ];
