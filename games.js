@@ -6,5 +6,5 @@ const GAMES=[
 {name:'Food Fight',line:'Chefs throwing food in a tiny kitchen. Spill oil and syrup, then hit whoever’s stuck in it.',
  who:'Solo or up to 6 players, teams too',url:'food-fight/',shot:'shots/food-fight.webp',glow:'#38b6b8',rooms:'F'},
 {name:'Blast Blocks',line:'Fit three blocks at a time, clear lines and keep your streak alive. Dress the blocks up however you want.',
- who:'Solo',url:'blast-blocks/',shot:'shots/blast-blocks.webp',glow:'#3fb4d6'}
+ who:'Solo or race up to 6 players',url:'blast-blocks/',shot:'shots/blast-blocks.webp',glow:'#3fb4d6',rooms:'B'}
 ];

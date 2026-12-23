@@ -58,15 +58,41 @@ h3{font:800 16px/1.2 Nunito,sans-serif;margin:18px 0 8px}
 input[type=color]{width:40px;height:40px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
 label.tick{display:flex;gap:10px;align-items:center;margin-top:16px;cursor:pointer;min-height:44px}
 label.tick input{width:22px;height:22px;accent-color:var(--hot)}
+[hidden]{display:none!important}
+#racebox,#rivals{display:none}
+body.racing #racebox{display:block}body.racing #btns,body.racing #keys,body.racing #home,body.racing .lab{display:none}
+#clock{font:400 48px/1 Lilita,sans-serif;font-variant-numeric:tabular-nums}#clock.hurry{color:var(--hot)}
+#place{font-weight:800;font-size:18px;margin:4px 0 12px}
+body.racing #app{grid-template-columns:200px minmax(0,1fr) 210px;gap:20px;max-width:none}
+body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:center}
+#rivals div{display:flex;gap:10px;align-items:center}#rivals canvas{width:92px;height:92px;border-radius:9px;flex:none}
+#rivals p{margin:0;line-height:1.25;overflow:hidden}#rivals b,#rivals span,#rivals em{display:block;white-space:nowrap}#rivals b{overflow:hidden;text-overflow:ellipsis}
+#rivals span{font:400 21px/1.2 Lilita,sans-serif}#rivals em{font-style:normal;font-size:13px;color:var(--soft);min-height:16px}
+#veil{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:3;padding:14px;overflow-y:auto}
+.card{background:var(--bg);border-radius:20px;padding:22px;width:min(430px,100%);display:flex;flex-direction:column;gap:12px}
+.card h2{font:400 32px/1.05 Lilita,sans-serif;margin:0}.card p{margin:0}#msg:empty,#lm:empty{display:none}#msg{font-weight:800}
+.card input{font:700 17px/1 Nunito,sans-serif;height:46px;border:0;border-radius:11px;padding:0 13px;background:var(--btn);color:var(--ink);width:100%}
+.card input::placeholder{color:var(--soft)}#code{text-transform:uppercase}#code::placeholder{text-transform:none}
+.two{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#lc{font:400 38px/1 Lilita,sans-serif;letter-spacing:4px;user-select:text;-webkit-user-select:text}
+#ll{display:grid;gap:7px}#ll div{display:flex;gap:10px;align-items:center;background:var(--slot);border-radius:11px;padding:7px 11px}#ll canvas{width:28px;height:28px}#ll span{margin-left:auto;font-size:14px;text-align:right}
+.card table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.card th{font-size:13px;text-align:left;color:var(--soft);padding:3px 6px}.card td{padding:6px;border-top:2px solid var(--slot)}.card tr.me td{font-weight:900;background:var(--slot)}
 @media(min-width:1000px){body.looking #app{padding-right:424px;max-width:none}}
+@media(min-width:761px) and (min-height:561px){#btns{display:grid;grid-template-columns:1fr 1fr}#btns button{padding:0 4px;font-size:14px}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
+#btns button{padding:0 9px!important;font-size:13px}
 #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:12px 14px 20px;gap:10px}
 #side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 h1,#keys{display:none}#score{font-size:38px}#mult{font-size:24px}#home{order:9;width:100%;text-align:center}
 #btns button{padding:0 13px}#over{width:100%;padding:10px 14px;gap:6px}#over h2{font-size:22px}
+body.racing #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+body.racing #side{display:grid;grid-template-columns:1fr auto auto}body.racing #score{font-size:32px}body.racing #racebox{display:contents}#clock{font-size:32px}#place{margin:0;font-size:15px}#quit{min-height:36px;padding:0 11px;grid-column:3}
+body.racing #rivals{order:0;flex-direction:row;justify-content:center;gap:8px}#rivals div{flex-direction:column;gap:2px;width:62px}#rivals canvas{width:52px;height:52px;border-radius:6px}#rivals p{text-align:center;width:100%;font-size:12px}#rivals span{font-size:14px}#rivals em{display:none}
+body.racing #stage{order:1}
 #look{top:auto;height:58%;width:100%;border-radius:20px 20px 0 0}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){
 #app{grid-template-columns:165px minmax(0,1fr);padding:8px 14px;gap:14px}
+body.racing #app{grid-template-columns:140px minmax(0,1fr) 120px;gap:10px}#clock{font-size:30px}#place{margin:2px 0 6px;font-size:14px}body.racing #rivals{gap:4px}#rivals canvas{width:44px;height:44px}#rivals div{gap:6px}#rivals p{font-size:12px}#rivals span{font-size:15px}#rivals em{display:none}.card{padding:14px;gap:8px}
 h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#over{padding:9px;gap:5px}#over h2{font-size:20px}#over p{font-size:13px}#btns button{padding:0 11px;min-height:38px}#home{order:9;width:auto;text-align:left}#look{top:0;height:auto;width:min(360px,60%);border-radius:0}}
 @media(pointer:coarse){#keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -80,7 +106,8 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
     <h1>Blast Blocks</h1>
     <div><div id="score">0</div><div class="lab">Best <span id="best">0</span></div></div>
     <div><div id="mult">No streak</div><div id="dots" title="Moves left to keep the streak"><i></i><i></i><i></i></div></div>
-    <div class="row" id="btns"><button id="lookb" class="go">Change look</button><button id="new">New game</button><button id="snd">Sound on</button></div>
+    <div class="row" id="btns"><button id="lookb" class="go">Change look</button><button id="friends">Race friends</button><button id="new">New game</button><button id="snd">Sound on</button></div>
+    <div id="racebox"><div id="clock">3:00</div><div id="place"></div><button id="quit">Leave race</button></div>
     <div id="over" role="status"><h2 id="oh"></h2><p id="op"></p><div class="row"><button class="go" id="again">Play again</button><button id="how">Show how it fit</button></div></div>
     <div id="keys">
       <kbd>1 2 3</kbd><span>pick a piece</span>
@@ -88,6 +115,7 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
       <kbd>Arrows</kbd><span>move it</span>
       <kbd>Enter</kbd><span>place it</span>
       <kbd>Esc</kbd><span>put it back</span>
+      <kbd>F</kbd><span>race friends</span>
       <kbd>L</kbd><span>change look</span>
       <kbd>X</kbd><span>random look</span>
       <kbd>R</kbd><span>new game</span>
@@ -95,6 +123,30 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
     </div>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="note" role="status"></div></div>
+  <div id="rivals"></div>
+</div>
+<div id="veil" hidden>
+  <div class="card" id="fmenu" hidden>
+    <h2>Race friends</h2>
+    <p>3 minutes, everyone gets the same pieces, highest score wins. If you get stuck, your board wipes and you wait 3 seconds.</p>
+    <input id="name" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Your name">
+    <button class="go" id="fhost">Host a race</button>
+    <div class="two"><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Friend's code" aria-label="Room code"><button id="fjoin">Join</button></div>
+    <p id="msg" role="status"></p>
+    <button id="fclose">Back to solo (Esc)</button>
+  </div>
+  <div class="card" id="lobby" hidden>
+    <h2>Lobby</h2>
+    <div class="two"><b id="lc"></b><button id="lcopy">Copy link</button></div>
+    <div id="ll"></div>
+    <button class="go" id="lgo">Start (Enter)</button><p id="lw">Waiting for the host to start...</p><p id="lm"></p>
+    <button id="lleave">Leave</button>
+  </div>
+  <div class="card" id="results" hidden>
+    <h2 id="rh"></h2><table id="rt"></table><table id="rs"></table>
+    <button class="go" id="ragain">Race again (Enter)</button><p id="rw">Waiting for the host...</p>
+    <div class="row"><button id="rlob">Lobby</button><button id="rleave">Leave</button></div>
+  </div>
 </div>
 <section id="look" aria-label="Change look">
   <header><h2>Look</h2><button id="rand" class="go">Surprise me</button><button id="close">Done</button></header>
@@ -202,7 +254,16 @@ function fresh(rnd){
   const s={g:Array(N*N).fill(-1),score:0,streak:0,left:0,moves:0,top:0,over:false}
   next(s,rnd);return s
 }
-function next(s,rnd){const d=deal(s.g,rnd,s.moves);s.ids=d.ids;s.tray=d.ids.slice();s.sol=d.sol;s.from=s.g.slice()}
+// races: set number n is the same for everyone with the same seed
+const mix=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function raceSet(seed,n){const r=mix(seed+n*7919|0);return[0,1,2].map(()=>pick(r,n*RAMP))}
+const RAMP=1.5
+function racer(seed){return{...fresh(mix(seed)),seed,set:0,stuck:0,ids:raceSet(seed,0),tray:raceSet(seed,0),sol:null}}
+function wipe(s){s.g=Array(N*N).fill(-1);s.streak=s.left=0;s.over=false}
+function next(s,rnd){
+  if(s.seed!==undefined){s.ids=raceSet(s.seed,++s.set);s.tray=s.ids.slice();return}
+  const d=deal(s.g,rnd,s.moves);s.ids=d.ids;s.tray=d.ids.slice();s.sol=d.sol;s.from=s.g.slice()
+}
 function play(s,i,y,x,rnd){
   const p=P[s.tray[i]]
   s.g=drop(s.g,p,y,x)
@@ -233,7 +294,7 @@ if(!PAL[look.pal]&&look.pal!='own')look.pal='candy'
 if(!BG[look.bg]&&look.bg!='own')look.bg='plum'
 if(!PAT[look.pat])look.pat='plain'
 if(!SHAPE[look.shape])look.shape='soft'
-let C,squish=null
+let C,squish=null,net=null,race=null
 let S,best=0,start=0,sound=store.get('snd')!==false
 let held=-1,drag=false,press=false,moved=false,touch=false,mx=0,my=0,sx=0,sy=0,kb=null
 let W,H,u,bx,by,slot=[],tiles=[],fx=[],pops=[],rep=null,queued=false,shown=0,armed=0
@@ -243,7 +304,7 @@ function load(){
   const o=store.get('run')
   if(o&&o.g&&o.g.length==64&&o.ids&&o.tray&&o.sol&&!o.over)return o
 }
-const save=()=>store.set('run',S)
+const save=()=>{if(!race)store.set('run',S)}
 
 function layout(){
   const r=cv.parentNode.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2)
@@ -351,6 +412,13 @@ function draw(now){
     const q=Math.max(0,(now-f.t)/260),s=u*(1-q*q)
     cell(f.i,f.k,bx+(f.i&7)*u+(u-s)/2,by+(f.i>>3)*u+(u-s)/2,s,1-q*.5)
   }
+  // gray the board out a bit when you're dead or stuck
+  if(S.over&&!rep){
+    X.save();X.beginPath();X.roundRect(bx-u*.12,by-u*.12,u*8.24,u*8.24,u*.3);X.clip()
+    X.globalAlpha=.42;X.globalCompositeOperation='saturation';X.fillStyle='#808080';X.fillRect(bx-u,by-u,u*10,u*10)
+    X.globalAlpha=.1;X.globalCompositeOperation='source-over';X.fillStyle='#000';X.fillRect(bx-u,by-u,u*10,u*10);X.restore()
+  }
+  const count=race?big(now):''
   const b=bits(g),tray=rep?rep.tray:S.tray
   slot.forEach((s,i)=>{
     X.fillStyle=C.slot;X.beginPath();X.roundRect(s.x+u*.08,s.y+u*.08,s.w-u*.16,s.h-u*.16,u*.25);X.fill()
@@ -369,7 +437,9 @@ function draw(now){
     const y=o.y-(calm?0:q*u*.7);X.lineWidth=u*.14;X.lineJoin='round';X.strokeStyle='#1f1722';X.strokeText(o.m,o.x,y)
     X.fillStyle=o.c;X.fillText(o.m,o.x,y)
   }
-  X.globalAlpha=1;X.textAlign='left'
+  X.globalAlpha=1
+  if(count){X.font=`400 ${u*2.6}px Lilita,sans-serif`;X.lineWidth=u*.3;X.lineJoin='round';X.strokeStyle='#1f1722';X.strokeText(count,bx+u*4,by+u*4.2);X.fillStyle='#fff3e6';X.fillText(count,bx+u*4,by+u*4.2)}
+  X.textAlign='left'
   if(shown!=S.score){
     shown+=Math.ceil((S.score-shown)/6);$('score').textContent=shown.toLocaleString('en')
   }
@@ -378,7 +448,7 @@ function draw(now){
 }
 
 function hud(){
-  if(S.score>best){best=S.score;store.set('best',best)}
+  if(!race&&S.score>best){best=S.score;store.set('best',best)}
   $('best').textContent=best.toLocaleString('en')
   $('mult').textContent=S.streak?'Streak x'+S.streak:'No streak'
   ;[...$('dots').children].forEach((d,i)=>{d.className=S.streak&&i<S.left?'on':'';d.style.display=i==2&&S.streak>9?'none':''})
@@ -400,14 +470,14 @@ const SC=[0,2,4,7,9]
 function chime(n,st){for(let i=0;i<n+2;i++){const k=Math.min(st-1,9)+i;beep(330*2**((SC[k%5]+12*(k/5|0))/12),.28,.13,'triangle',i*.06)}}
 
 function grab(i){
-  if(S.over||rep||S.tray[i]<0)return
+  if(S.over||rep||S.tray[i]<0||locked())return
   if(held==i){letgo();return}
   held=i;kb=null;beep(420,.05,.05);ask()
 }
 function letgo(){held=-1;drag=press=false;kb=null;ask()}
 function place(){
   const a=spot()
-  if(!a||!a.ok)return false
+  if(!a||!a.ok||locked())return false
   const p=P[S.tray[held]],full=drop(S.g,p,a.y,a.x),r=play(S,held,a.y,a.x,Math.random),t=performance.now()
   const cx=bx+(a.x+p.wd/2)*u,cy=by+(a.y+p.h/2)*u,px=Math.max(bx+u*1.6,Math.min(bx+u*6.4,cx))
   if(!calm)for(const i of r.hit)fx.push({i,k:full[i],t:t+Math.hypot((i&7)-a.x,(i>>3)-a.y)*22})
@@ -423,11 +493,12 @@ function place(){
   }else beep(150,.09,.2,'sine')
   held=-1;drag=press=false;kb=null
   hud();save();ask()
-  if(S.over)setTimeout(over,650)
+  if(race)raced()
+  else if(S.over)setTimeout(over,650)
   return true
 }
 function over(){
-  if(!S.over)return
+  if(!S.over||race)return
   beep(220,.25,.12);beep(165,.4,.12,'triangle',.16)
   $('oh').textContent=S.score>start?'New best!':'Nothing fits'
   $('op').textContent=`${S.score.toLocaleString('en')} points, ${S.moves} moves, best streak x${S.top}. Those three did fit, just not in that order or spot.`
@@ -439,6 +510,7 @@ function again(){
   document.body.classList.remove('dead');if(look.auto)shuffle();$('note').classList.remove('show');letgo();hud();save()
 }
 function restart(){
+  if(net)return
   if(S.over||!S.moves||performance.now()<armed)return again()
   armed=performance.now()+2500;note('Press again to start over',2500)
 }
@@ -491,6 +563,12 @@ cv.addEventListener('pointercancel',letgo)
 cv.addEventListener('contextmenu',e=>e.preventDefault())
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
+  if(veiled()){
+    if(e.key=='Escape'&&!net)leave()
+    else if(e.key=='Enter'&&!e.repeat&&net?.start&&e.target.tagName!='BUTTON'){e.preventDefault();net.start()}
+    return
+  }
+  if(e.code=='KeyF'&&!e.repeat){e.preventDefault();return menuOpen()}
   if(e.code=='KeyL'&&!e.repeat)return panel()
   if(e.code=='KeyX'&&!e.repeat)return shuffle()
   if($('look').classList.contains('show')){if(e.key=='Escape')panel(false);return}
@@ -504,7 +582,7 @@ addEventListener('keydown',e=>{
   }
   else if((k=='Enter'||k==' ')&&!e.repeat){
     if(held>=0){e.preventDefault();place()}
-    else if(document.activeElement.tagName!='BUTTON'&&S.over)again()
+    else if(document.activeElement.tagName!='BUTTON'&&S.over&&!race)again()
   }
   else if(k=='Escape')letgo()
   else if(e.code=='KeyR'&&!e.repeat)restart()
@@ -517,7 +595,7 @@ function shuffle(){
   do{look.pal=any(PAL);look.bg=any(BG)}while(PAL[look.pal].slice(1).some(c=>gap(c,scheme(...BG[look.bg].slice(1)).cell)<110))
   look.pat=any(PAT);look.shape=any(SHAPE);changed()
 }
-function changed(){store.set('look',look);paint();ask();if($('look').classList.contains('show'))menu()}
+function changed(){store.set('look',look);paint();ask();rivals();if($('look').classList.contains('show'))menu()}
 function panel(on=!$('look').classList.contains('show')){$('look').classList.toggle('show',on);document.body.classList.toggle('looking',on);if(on)menu();else document.activeElement.blur()}
 function opts(id,o,key,face){
   const h=$(id)
@@ -568,5 +646,6 @@ hud();new ResizeObserver(layout).observe($('stage'));layout()
 if(store.get('pic'))setPic(store.get('pic'))
 document.fonts?.ready.then(ask)
 </script>
+<script src="race.js"></script>
 </body>
 </html>
