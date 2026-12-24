@@ -1,8 +1,8 @@
 // race with friends. same setup as food fight: the host's browser keeps the scores and the clock,
 // everyone plays their own board and just sends it over when it changes
-const PRE='blastblocks1-',V=2,LEN=180,HOLD=3,MAX=6
+const PRE='blastblocks1-',V=3,HOLD=3,MAX=6,POINTS=[10,7,5,3,2,1]
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),params=new URLSearchParams(local?location.search:'')
-const raceLen=+params.get('len')||LEN
+const BREAK=5
 let LAG=0
 const say=t=>{$('msg').textContent=t||''}
 const clean=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,10)||'Friend'
@@ -20,8 +20,11 @@ function popts(){
 const flat=g=>g.map(v=>v<0?'.':v).join(''),blank='.'.repeat(64)
 const okBoard=b=>typeof b=='string'&&/^[.0-6]{64}$/.test(b)?b:blank
 const int=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0
-const mine=()=>[S.score,flat(S.g),S.streak,S.stuck,S.top]
-const row=r=>Array.isArray(r)?[int(r[0]),okBoard(r[1]),int(r[2]),int(r[3]),int(r[4])]:[0,blank,0,0,0]
+const mine=()=>[S.score,S.streak,S.stuck,S.top,S.moves,S.over?1:0]
+const row=r=>Array.isArray(r)?[0,1,2,3,4,5].map(i=>int(r[i])):[0,0,0,0,0,0]
+// one entry per move: [move, which of the three pieces, board after it]. piece -1 = board got wiped
+const steps=h=>Array.isArray(h)?h.slice(0,40).map(e=>[int(e[0]),e[1]===-1?-1:int(e[1])%3,okBoard(e[2])]):[]
+const clockText=s=>(s/60|0)+':'+String(s%60).padStart(2,'0')
 const ding=()=>{beep(660,.2,.16);beep(990,.35,.16,'triangle',.13)}
 
 // ---- screens
@@ -35,39 +38,62 @@ function menuOpen(){
   view('fmenu');if(matchMedia('(pointer:fine)').matches)$($('name').value?'code':'name').focus()
 }
 const veiled=()=>!$('veil').hidden
+const minutes=(set,n)=>{
+  const one=(set.len+3+BREAK)/60,lo=Math.max(1,Math.round(one*(n==2?(set.best+1)/2:set.best))),hi=Math.max(1,Math.round(one*set.best))
+  return n<2?'':'About '+(lo==hi?lo:lo+' to '+hi)+(hi==1?' minute':' minutes')
+}
 function people(L){
   $('lc').textContent=L.code;$('ll').replaceChildren(...L.p.map(([n,w,b],i)=>{
     const d=document.createElement('div'),c=document.createElement('canvas'),a=document.createElement('b'),s=document.createElement('span')
     c.width=c.height=56;c.getContext('2d').drawImage(tiles[i%7][0],0,0,56,56)
-    a.textContent=n;s.textContent=[i?'':'host',i==L.me?'you':'',w?w+(w==1?' win':' wins'):'',b?'best '+b.toLocaleString('en'):''].filter(Boolean).join(', ')
+    a.textContent=n;s.textContent=[i?'':'host',i==L.me?'you':'',w?w+(w==1?' match won':' matches won'):''].filter(Boolean).join(', ')
     d.append(c,a,s);return d
   }))
-  const h=!!net.start
-  $('lgo').hidden=!h;$('lw').hidden=h;$('lm').textContent=h&&L.p.length<2?'You can start alone to practice.':''
+  const h=!!net.start,n=L.p.length,set=L.set
+  $('len').value=set.len;$('len').disabled=!h;$('lenv').textContent=clockText(set.len)
+  for(const b of $('bests').children){b.className=+b.dataset.b==set.best?'on':'';b.disabled=!h&&+b.dataset.b!=set.best}
+  $('how2').textContent=n<2?'Start alone to practice one round, or wait for a friend.'
+    :n==2?(set.best==1?'One round, highest score wins.':'First to win '+(set.best+1)/2+' rounds.')
+    :(set.best==1?'One round':'All '+set.best+' rounds')+', points for your place: '+POINTS.slice(0,n).join(', ')+'.'
+  $('est').textContent=minutes(set,n)
+  $('lgo').hidden=!h||!!L.busy;$('lw').hidden=h&&!L.busy;$('lw').textContent=L.busy||'Waiting for the host to start...'
   say('');view('lobby')
 }
-function results(l,tab){
-  const me=race.id;l=l.slice().sort((a,b)=>b[2]-a[2])
-  const top=l[0][2],won=l.filter(r=>r[2]==top)
-  $('rh').textContent=won.some(r=>r[0]==me)?(won.length>1?'Tie!':'You win!'):clean(won[0][1])+' wins!'
+const nth=i=>['1st','2nd','3rd','4th','5th','6th'][i]
+// standings, best first. st = [id, name, rounds won, points, total score]
+const ranked=m=>m.st.slice().sort((a,b)=>m.two?b[2]-a[2]:b[3]-a[3]||b[4]-a[4])
+function status(){
+  const m=race.m,me=m.st.find(q=>q[0]==race.id),o=m.st.find(q=>q[0]!=race.id)
+  $('round').textContent=m.solo?'Practice':m.best==1?'One round':'Round '+m.no+(m.two?'':' of '+m.best)
+  $('tally').textContent=m.solo||m.best==1||!me?'':m.two?(o?'You '+me[2]+' - '+o[2]+' '+clean(o[1]):''):'Match: '+me[3]+' points, '+nth(ranked(m).indexOf(me))
+}
+function results(o){
+  const me=race.id,m=race.m=o.m,l=o.l,top=l[0][2],won=l.filter(q=>q[2]==top),name=i=>i==me?'You':clean((m.st.find(q=>q[0]==i)||[0,'?'])[1])
+  const verb=(w,x)=>w.length>1?w.map(name).join(' and ')+' tie'+(x?' for the match':'')+'!':name(w[0])+(w[0]==me?' win':' wins')+(x?' the match!':' round '+m.no+'!')
   const fill=(id,head,rows)=>{
-    const t=$(id);t.replaceChildren()
-    for(const[i,r]of[head,...rows].entries()){const tr=t.insertRow();r.c.forEach(v=>{const x=document.createElement(i?'td':'th');x.textContent=v;tr.append(x)});if(r.me)tr.className='me'}
+    const t=$(id);t.replaceChildren();t.hidden=!rows
+    if(rows)for(const[i,q]of[head,...rows].entries()){const tr=t.insertRow();q.c.forEach(v=>{const x=document.createElement(i?'td':'th');x.textContent=v;tr.append(x)});if(q.me)tr.className='me'}
   }
-  fill('rt',{c:['','This race','Score','Streak','Stuck']},l.map((r,i)=>({me:r[0]==me,c:[i+1,clean(r[1]),r[2].toLocaleString('en'),'x'+r[4],r[3]]})))
-  fill('rs',{c:['Since the room opened','Wins','Best']},tab.map(r=>({me:r[3]==me,c:[clean(r[0]),r[1],r[2].toLocaleString('en')]})))
-  $('ragain').hidden=$('rlob').hidden=!net.start;$('rw').hidden=!!net.start
+  $('rh').textContent=m.solo?'Time!':o.done?(m.best==1&&won.length==1?name(won[0][0])+(won[0][0]==me?' win!':' wins!'):verb(o.win,m.best>1)):o.again?'Tie! That one gets replayed':verb(won.map(q=>q[0]))
+  $('rn').textContent=o.left?clean(o.left)+' left the match.':'';$('rn').hidden=!o.left
+  const pts=!m.two&&!m.solo
+  fill('rt',{c:['','This round','Score','Streak','Stuck',...(pts?['Points']:[])]},l.map(q=>({me:q[0]==me,c:[q[5]+1,clean(q[1]),q[2].toLocaleString('en'),'x'+q[4],q[3],...(pts?['+'+q[6]]:[])]})))
+  fill('rm',{c:m.two?['Match','Rounds won']:['Match','Points','Total score']},m.solo||m.best==1?null:ranked(m).map(q=>({me:q[0]==me,c:m.two?[clean(q[1]),q[2]]:[clean(q[1]),q[3],q[4].toLocaleString('en')]})))
+  fill('rs',{c:['Since the room opened','Matches won','Rounds won']},o.done&&!m.solo?o.b.map(q=>({me:q[3]==me,c:[clean(q[0]),q[1],q[2]]})):null)
+  race.next=o.done?0:performance.now()+BREAK*1000
+  $('ragain').hidden=$('rlob').hidden=!net.start||!o.done;$('rw').hidden=o.done&&!!net.start;$('rw').textContent=o.done?'Waiting for the host...':''
   view('results')
-  if(won.some(r=>r[0]==me))[0,1,2,4].forEach((k,i)=>beep(440*2**(k/6),.3,.15,'triangle',i*.12))
+  if((o.done?o.win:won.map(q=>q[0])).includes(me))(o.done?[0,1,2,4]:[0,2]).forEach((k,i)=>beep(440*2**(k/6),.3,.15,'triangle',i*.12))
 }
 
 // ---- one race, same for host and guests
 function begin(o){
   const now=performance.now()
-  race={id:o.id,seed:o.seed,start:now+o.wait*1000,end:now+(o.wait+o.left)*1000,unlock:0,ps:new Map(),done:false,tick:99,dirty:true}
-  for(const[i,n,r]of o.ps)race.ps.set(i,{n:clean(n),r:row(r)})
-  S=racer(o.seed,int(o.k)&7);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0
-  document.body.classList.remove('dead');document.body.classList.add('racing');letgo();hud();view(null);rivals();layout()
+  race={id:o.id,seed:o.seed,m:o.m,start:now+o.wait*1000,end:now+(o.wait+o.left)*1000,unlock:0,ps:new Map(),done:false,tick:999,dirty:true,out:[],mine:new Set,next:0}
+  for(const[i,n]of o.ps)race.ps.set(i,{n:clean(n),r:row(),log:[]})
+  S=racer(o.seed);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0;$('rivals').replaceChildren()
+  document.body.classList.remove('dead');document.body.classList.add('racing');letgo();hud();view(null);status();rivals();layout()
+  $('endm').hidden=!net.start
 }
 function quitRace(){
   race=null;document.body.classList.remove('racing');$('rivals').replaceChildren()
@@ -76,8 +102,9 @@ function quitRace(){
 }
 const locked=()=>!!race&&(race.done||performance.now()<race.start||S.over)
 // called after every piece you place
-function raced(){
-  race.dirty=true
+function raced(slot){
+  const g=S.moves-1
+  race.mine.add((g/3|0)*3+slot);race.out.push([g,slot,flat(S.g)]);race.dirty=true;rivals()
   if(!S.over)return
   S.stuck++;race.unlock=performance.now()+HOLD*1000
   pops.push({x:bx+u*4,y:by+u*2.2,m:'Stuck!',s:1.1,c:'#ff6b6b',t:performance.now()})
@@ -89,23 +116,44 @@ function big(now){
   if(S.over)return Math.max(1,Math.ceil((race.unlock-now)/1000))
   return''
 }
+// no spoilers: a friend's move only shows once you've placed that same piece yourself
+function visible(p){
+  let b=blank
+  for(const[g,slot,after]of p.log){
+    if(!race.done&&slot>=0&&!race.mine.has((g/3|0)*3+slot))break
+    b=after
+  }
+  return b
+}
+// new numbers from a friend. scores, streaks and getting stuck are always live
+function update(p,r,h){
+  const gain=r[0]-p.r[0],stuck=r[2]>p.r[2]
+  p.r=r;p.log.push(...h)
+  if(gain>=100)p.pop='+'+gain.toLocaleString('en')
+  if(stuck)p.shake=true
+}
 function rivals(){
   if(!race)return
-  const l=[...race.ps].filter(([i])=>i!=race.id).sort((a,b)=>b[1].r[0]-a[1].r[0]),box=$('rivals')
+  const l=[...race.ps].filter(([i])=>i!=race.id).sort((a,b)=>b[1].r[0]-a[1].r[0]||a[0]-b[0]),box=$('rivals')
   for(const k of[...box.children])if(!race.ps.has(+k.dataset.i))k.remove()
-  l.forEach(([i,p])=>{
+  l.forEach(([i,p],at)=>{
     let d=box.querySelector(`[data-i="${i}"]`)
     if(!d){d=document.createElement('div');d.dataset.i=i;d.innerHTML='<canvas width="136" height="136"></canvas><p><b></b><span></span><em></em></p>'}
-    d.querySelector('b').textContent=p.n;d.querySelector('span').textContent=p.r[0].toLocaleString('en');d.querySelector('em').textContent=p.r[2]>1?'Streak x'+p.r[2]:''
-    const look=p.r[1]+C.cell+colors().join()
-    if(d.dataset.b!=look){
-      d.dataset.b=look;const q=d.firstChild.getContext('2d'),cs=colors();q.fillStyle=C.board;q.fillRect(0,0,136,136)
-      for(let j=0;j<64;j++){const v=p.r[1][j];q.fillStyle=v=='.'?C.cell:cs[+v];q.beginPath();q.roundRect(4+(j&7)*16+1,4+(j>>3)*16+1,14,14,v=='.'?2:3);q.fill()}
+    if(box.children[at]!=d)box.insertBefore(d,box.children[at]||null)
+    const ahead=p.r[4]-S.moves,c=d.firstChild
+    d.querySelector('b').textContent=p.n;d.querySelector('span').textContent=p.r[0].toLocaleString('en')
+    d.querySelector('em').textContent=p.r[5]?'Stuck!':race.done?'':[ahead>0?ahead+' ahead':'',p.r[1]>1?'x'+p.r[1]:''].filter(Boolean).join(', ')
+    d.classList.toggle('stuck',!!p.r[5]);d.style.setProperty('--g',p.r[1]>1?Math.min(1,.25+p.r[1]*.08):0)
+    if(p.pop){const s=document.createElement('i');s.textContent=p.pop;d.querySelector('i')?.remove();d.append(s);setTimeout(()=>s.remove(),1000);p.pop=''}
+    if(p.shake){p.shake=false;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+    const g=visible(p),key=g+C.cell+colors().join()
+    if(d.dataset.b!=key){
+      d.dataset.b=key;const q=c.getContext('2d'),cs=colors();q.fillStyle=C.board;q.fillRect(0,0,136,136)
+      for(let j=0;j<64;j++){const v=g[j];q.fillStyle=v=='.'?C.cell:cs[+v];q.beginPath();q.roundRect(4+(j&7)*16+1,4+(j>>3)*16+1,14,14,v=='.'?2:3);q.fill()}
     }
-    box.append(d)
   })
-  const all=[...race.ps].map(([i,p])=>i==race.id?S.score:p.r[0]),at=all.filter(v=>v>S.score).length+1
-  $('place').textContent=all.length>1?['1st','2nd','3rd','4th','5th','6th'][at-1]+' of '+all.length:'Practice race'
+  const all=[...race.ps].map(([i,p])=>i==race.id?S.score:p.r[0]),at=all.filter(v=>v>S.score).length
+  $('place').textContent=all.length>1?nth(at)+' of '+all.length:''
 }
 function raceTick(){
   if(!net)return
@@ -113,7 +161,7 @@ function raceTick(){
   net.beat(now)
   if(!race)return
   const pre=now<race.start,left=Math.max(0,race.end-now),s=Math.ceil((pre?race.end-race.start:left)/1000)
-  $('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('clock').classList.toggle('hurry',!pre&&s<=10)
+  $('clock').textContent=clockText(s);$('clock').classList.toggle('hurry',!pre&&s<=10)
   const n=pre?-Math.ceil((race.start-now)/1000):s
   if(n!=race.tick){
     if(pre)beep(440,.12,.14);else if(race.tick<0)beep(880,.3,.16);else if(s<=10&&s)beep(s<=3?660:520,.09,.12)
@@ -122,9 +170,10 @@ function raceTick(){
   if(S.over)ask()
   if(S.over&&!race.done&&now>=race.unlock){
     if(!calm)S.g.forEach((k,i)=>{if(k>=0)fx.push({i,k,t:now+(i>>3)*25})})
-    wipe(S);race.dirty=true;hud();ask()
+    race.out.push([S.moves-1,-1,blank]);wipe(S);race.dirty=true;hud();ask()
   }
-  if(!race.done&&now>=race.end){race.done=true;race.dirty=false;letgo();pops.push({x:bx+u*4,y:by+u*4,m:'Time!',s:1.3,c:'#fff3e6',t:now});beep(520,.5,.15);net.finish(mine());ask()}
+  if(!race.done&&now>=race.end){race.done=true;race.dirty=false;letgo();pops.push({x:bx+u*4,y:by+u*4,m:'Time!',s:1.3,c:'#fff3e6',t:now});beep(520,.5,.15);net.finish(mine(),race.out.splice(0));rivals();ask()}
+  if(race.next&&!$('results').hidden)$('rw').textContent='Next round in '+Math.max(0,Math.ceil((race.next-now)/1000))+'...'
 }
 
 // ---- host
@@ -132,68 +181,84 @@ async function host(){
   if(net)return
   say('Opening a room...');try{await lib()}catch{return say("Couldn't load the connection code. Check your internet.")}
   const code='B'+Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('')
-  const peer=new Peer(PRE+code,popts()),conns=new Map(),left=new Map(),me={id:0,w:0,b:0}
-  let up=false,ids=0,sent=0,beatAt=0,fin=null,closed=false
-  const named=()=>[...conns.values()].filter(c=>c.name),all=m=>named().forEach(c=>send(c.c,m))
-  const myName=()=>clean($('name').value||'Host')
-  const tab=()=>[[myName(),me.w,me.b,0],...named().map(c=>[c.name,c.w,c.b,c.id]),...[...left.values()].map(c=>[c.name,c.w,c.b,-1])].sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,8)
-  const list=()=>[[myName(),me.w,me.b],...named().map(c=>[c.name,c.w,c.b])]
-  const lobby=()=>{if(race)return;people({code,p:list(),me:0});named().forEach((c,i)=>send(c.c,{t:'lobby',p:list(),me:i+1}))}
-  const table=()=>[...race.ps].map(([i,p])=>[i,p.n,i?p.r:mine()])
-  // everyone's own rotation, never the same as someone else's
-  let turns=[]
-  const turn=()=>{const u=[me,...named().filter(c=>c.in)].map(c=>c.k),f=turns.filter(k=>!u.includes(k));return f[0]??0}
-  const go=()=>{
-    if(race&&!race.over)return
-    const seed=Math.random()*2**31|0,ps=[[0,myName()],...named().map(c=>[c.id,c.name])]
-    turns=[0,1,2,3,4,5,6,7].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);me.k=turns[0]
-    named().forEach((c,i)=>c.k=turns[i+1])
-    fin=new Map();begin({id:0,k:me.k,seed,wait:3,left:raceLen,ps})
-    named().forEach(c=>{c.in=true;send(c.c,{t:'go',id:c.id,k:c.k,seed,wait:3,left:raceLen,ps})})
+  const peer=new Peer(PRE+code,popts()),conns=new Map(),left=new Map(),me={id:0,w:0,r:0}
+  let up=false,ids=0,sent=0,beatAt=0,fin=null,closed=false,match=null
+  const set=Object.assign({len:90,best:3},store.get('match'));if(!(set.len>=60&&set.len<=300))set.len=90;if(![1,3,5,7].includes(set.best))set.best=3
+  const named=()=>[...conns.values()].filter(c=>c.name),playing=()=>named().filter(c=>match?.ps.has(c.id)),all=m=>playing().forEach(c=>send(c.c,m))
+  const myName=()=>clean($('name').value||'Host'),on=()=>!!match&&!match.over
+  const tab=()=>[[myName(),me.w,me.r,0],...named().map(c=>[c.name,c.w,c.r,c.id]),...[...left.values()].map(c=>[c.name,c.w,c.r,-1])].sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,8)
+  const list=()=>[[myName(),me.w,me.r],...named().map(c=>[c.name,c.w,c.r])]
+  const lobby=()=>{if(match)return;people({code,p:list(),me:0,set});named().forEach((c,i)=>send(c.c,{t:'lobby',p:list(),me:i+1,set}))}
+  const hold=c=>send(c.c,{t:'lobby',p:list(),me:named().indexOf(c)+1,set,busy:match.two||match.solo||match.no>=match.best?"They're in the middle of a match. You're in the next one.":"They're playing. You're in from the next round."})
+  const info=()=>({no:match.no,best:match.best,two:match.two,solo:match.solo,st:[...match.ps].map(([i,p])=>[i,p.n,p.w,p.pts,p.tot])})
+  const enter=(i,n)=>match.ps.set(i,{n,w:0,pts:0,tot:0})
+  const round=()=>{
+    if(!match.two&&!match.solo)named().forEach(c=>{if(!match.ps.has(c.id))enter(c.id,c.name)})
+    const seed=Math.random()*2**31|0,ps=[...match.ps].map(([i,p])=>[i,p.n]),o={seed,wait:3,left:+params.get('len')||match.len,ps,m:info()}
+    fin=new Map();begin({id:0,...o});named().forEach(c=>c.q=[]);playing().forEach(c=>send(c.c,{t:'go',id:c.id,...o}))
   }
-  const wrap=()=>{
-    if(race.over)return
-    race.over=true
-    const l=[...race.ps].map(([i,p])=>{const r=fin.get(i)||p.r;return[i,p.n,r[0],r[3],r[4]]}),top=Math.max(...l.map(r=>r[2]))
-    for(const c of[me,...named()]){const r=l.find(r=>r[0]==c.id);if(!r)continue;c.b=Math.max(c.b,r[2]);if(top&&r[2]==top&&l.length>1)c.w++}
-    all({t:'end',l,b:tab()});results(l,tab())
+  const go=()=>{
+    if(on())return
+    const n=named();match={no:1,best:n.length?set.best:1,len:set.len,two:n.length==1,solo:!n.length,ps:new Map(),over:false}
+    enter(0,myName());n.forEach(c=>enter(c.id,c.name));round()
+  }
+  // l is empty when the match ends because someone left between rounds
+  const wrap=gone=>{
+    race.over=race.done=true
+    const l=[...race.ps].map(([i,p])=>{const r=fin.get(i)||(i?p.r:mine());return[i,p.n,r[0],r[2],r[3]]}).sort((a,b)=>b[2]-a[2])
+    l.forEach(q=>{q[5]=l.filter(o=>o[2]>q[2]).length;q[6]=match.two||match.solo?0:POINTS[q[5]]})
+    const first=l.filter(q=>!q[5]),again=!gone&&match.two&&first.length>1
+    const who=i=>i?named().find(c=>c.id==i):me
+    if(!again&&!gone)for(const q of l){const p=match.ps.get(q[0]);p.pts+=q[6];p.tot+=q[2];if(!q[5]&&first.length<l.length){p.w++;who(q[0]).r++}}
+    const done=!!gone||match.solo||!again&&(match.two?[...match.ps.values()].some(p=>p.w>=(match.best+1)/2):match.no>=match.best)
+    let win=[]
+    if(done){
+      match.over=true
+      const s=[...match.ps],score=([,p])=>match.two?p.w:p.pts*1e9+p.tot,top=Math.max(...s.map(score));win=(gone?s.slice(0,1):s.filter(q=>score(q)==top)).map(q=>q[0])
+      if(!match.solo&&win.length<Math.max(2,s.length))win.forEach(i=>who(i).w++)
+    }
+    const o={l,m:info(),done,win,again,b:tab(),left:gone||''}
+    all({t:'end',...o});results(o)
+    if(!done&&!again)match.no++
   }
   const gone=c=>{
     if(!conns.delete(c.c)||!c.name)return
-    if(c.w||c.b)left.set(c.name.toLowerCase(),{name:c.name,w:c.w,b:c.b})
-    if(race&&!race.over){race.ps.delete(c.id);all({t:'who',ps:table()});rivals();note(c.name+' left',2500)}
-    else if(!race)lobby()
+    if(c.w||c.r)left.set(c.name.toLowerCase(),{name:c.name,w:c.w,r:c.r})
+    if(!on()||!match.ps.has(c.id))return match||lobby()
+    match.ps.delete(c.id);race.ps.delete(c.id);note(c.name+' left',2500)
+    if(match.ps.size<2)return wrap(c.name)
+    all({t:'gone',i:c.id});rivals()
   }
   const hear=(c,m)=>{
     c.seen=performance.now()
     if(m.t=='hi'&&!c.name){
       if(m.v!==V)return send(c.c,{t:'no',w:'old'})
-      c.name=clean(m.name);const was=left.get(c.name.toLowerCase());c.w=was?.w||0;c.b=was?.b||0;left.delete(c.name.toLowerCase());ding()
-      if(race&&!race.over&&!race.done){
-        const now=performance.now(),wait=Math.max(0,(race.start-now)/1000)
-        race.ps.set(c.id,{n:c.name,r:row()});c.k=turn();c.in=true
-        send(c.c,{t:'go',id:c.id,k:c.k,seed:race.seed,wait,left:(race.end-now)/1000-wait,ps:table()});all({t:'who',ps:table()});rivals();note(c.name+' joined',2500)
-      }else if(race)send(c.c,{t:'lobby',p:list(),me:named().indexOf(c)+1})
+      c.name=clean(m.name);const was=left.get(c.name.toLowerCase());c.w=was?.w||0;c.r=was?.r||0;c.q=[];left.delete(c.name.toLowerCase());ding()
+      if(match){hold(c);note(c.name+' joined',2500)}
       else lobby()
     }
     else if(m.t=='p')send(c.c,{t:'p',n:m.n})
-    else if(m.t=='m'&&race&&!race.over&&m.s===race.seed&&race.ps.has(c.id)){race.ps.get(c.id).r=row(m.r);c.new=true;if(m.f)fin.set(c.id,row(m.r))}
+    else if(m.t=='m'&&race&&!race.over&&m.s===race.seed&&race.ps.has(c.id)){
+      const r=row(m.r),h=steps(m.h);update(race.ps.get(c.id),r,h);c.q.push(...h);c.new=true
+      if(m.f)fin.set(c.id,r)
+    }
   }
   const api={code,start:go,
-    lobby(){if(race&&!race.over)return;if(race)quitRace();lobby()},
-    finish(r){fin.set(0,row(r))},
+    lobby(){if(match){match.over=true;match=null}if(race)quitRace();lobby()},
+    pick(k,v){if(match)return;set[k]=v;store.set('match',set);lobby()},
+    finish(r,h){fin.set(0,row(r));race.last=h},
     beat(now){
       for(const c of[...conns.values()])if(now-c.seen>12000){try{c.c.close()}catch{}gone(c)}
-      if(!race||race.over)return
-      if(race.done&&(now>race.end+2500||[...race.ps.keys()].every(i=>fin.has(i))))return wrap()
-      const fresh=named().filter(c=>c.new)
-      if((race.dirty||fresh.length)&&now-sent>90||now-beatAt>1000){
-        const full=now-beatAt>1000,l=[]
-        if(full||race.dirty)l.push([0,mine()])
-        for(const c of full?named():fresh)if(race.ps.has(c.id))l.push([c.id,race.ps.get(c.id).r])
-        all({t:'s',l:(race.end-now)/1000,p:l,n:race.seed});race.dirty=false;named().forEach(c=>c.new=false);sent=now;if(full)beatAt=now
+      if(!race)return
+      if(race.over){if(on()&&now>=race.next)round();return}
+      const fresh=playing().filter(c=>c.new),full=now-beatAt>1000
+      if((race.dirty||race.last?.length||fresh.length)&&now-sent>90||full){
+        const l=[[0,mine(),[...race.out.splice(0),...(race.last||[])]]]
+        for(const c of full?playing():fresh)l.push([c.id,race.ps.get(c.id).r,c.q.splice(0)])
+        all({t:'s',l:(race.end-now)/1000,p:l,n:race.seed});race.dirty=false;race.last=null;playing().forEach(c=>c.new=false);sent=now;if(full)beatAt=now
         rivals()
       }
+      if(race.done&&(now>race.end+2500||[...race.ps.keys()].every(i=>fin.has(i))))wrap()
     },
     close(){closed=true;for(const c of conns.keys())try{c.close()}catch{}setTimeout(()=>peer.destroy(),100)}
   }
@@ -224,23 +289,23 @@ async function join(code){
     heard=performance.now()
     if(m.t=='no')return quit(m.w=='old'?'You two have different versions. Both press Ctrl+Shift+R, then try again.':'That room is full.')
     if(m.t=='p'){const r=heard-m.n;ping=ping?ping*.8+r*.2:r;return}
-    if(m.t=='lobby'){clearTimeout(timer);net=api;if(race)quitRace();if(crowd&&m.p.length>crowd)ding();crowd=m.p.length;return people({code,p:m.p.slice(0,MAX).map(q=>[clean(q[0]),int(q[1]),int(q[2])]),me:m.me})}
+    if(m.t=='lobby'){clearTimeout(timer);net=api;if(race)quitRace();if(crowd&&m.p.length>crowd)ding();crowd=m.p.length;return people({code,p:m.p.slice(0,MAX).map(q=>[clean(q[0]),int(q[1]),int(q[2])]),me:m.me,set:{len:int(m.set.len),best:int(m.set.best)},busy:m.busy})}
     if(m.t=='go'){clearTimeout(timer);net=api;say('');return begin(m)}
     if(!race||race.over)return
-    if(m.t=='who'){race.ps=new Map(m.ps.map(q=>[q[0],{n:clean(q[1]),r:row(q[2])}]));return rivals()}
-    if(m.t=='end'){race.over=race.done=true;return results(m.l,m.b)}
+    if(m.t=='gone'){note((race.ps.get(m.i)?.n||'Someone')+' left',2500);race.ps.delete(m.i);return rivals()}
+    if(m.t=='end'){race.over=race.done=true;rivals();return results(m)}
     if(m.t=='s'&&m.n===race.seed){
       const end=heard+m.l*1000-ping/2;if(!race.done&&Math.abs(end-race.end)>300)race.end=end
-      for(const[i,r]of m.p){const p=race.ps.get(i);if(p&&i!=race.id)p.r=row(r)}
+      for(const[i,r,h]of m.p){const p=race.ps.get(i);if(p&&i!=race.id)update(p,row(r),steps(h))}
       rivals()
     }
   }
   const api={code,
-    finish(r){send(c,{t:'m',s:race.seed,r,f:1})},
+    finish(r,h){send(c,{t:'m',s:race.seed,r,h,f:1})},
     beat(now){
       if(now-heard>12000)return quit('Lost the connection to the host.')
       if(now-pinged>1000){pinged=now;send(c,{t:'p',n:now})}
-      if(race&&!race.done&&race.dirty&&now-sent>90){race.dirty=false;sent=now;send(c,{t:'m',s:race.seed,r:mine()});rivals()}
+      if(race&&!race.done&&race.dirty&&now-sent>90){race.dirty=false;sent=now;send(c,{t:'m',s:race.seed,r:mine(),h:race.out.splice(0)});rivals()}
     },
     close(){done=true;clearTimeout(timer);try{c.close()}catch{}setTimeout(()=>peer.destroy(),100)}
   }
@@ -267,6 +332,11 @@ if(window.top===window&&window.RTCPeerConnection){
   const on=(i,f)=>$(i).addEventListener('click',e=>{const b=e.currentTarget;f(e);b.blur()})
   on('friends',menuOpen);on('fhost',host);on('fjoin',()=>join($('code').value));on('fclose',leave)
   $('code').onkeydown=e=>{if(e.key=='Enter')join($('code').value)}
+  for(const[b,t]of[[1,'1 round'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']]){const x=document.createElement('button');x.dataset.b=b;x.textContent=t;x.onclick=()=>{net?.pick?.('best',b);x.blur()};$('bests').append(x)}
+  $('len').oninput=e=>net?.pick?.('len',+e.target.value)
+  for(const b of document.querySelectorAll('#marks button'))b.onclick=()=>{net?.pick?.('len',+b.dataset.l);b.blur()}
+  let sure=0
+  on('endm',()=>{if(performance.now()<sure){sure=0;$('endm').textContent='End match';net?.lobby?.()}else{sure=performance.now()+2500;$('endm').textContent='Sure?';setTimeout(()=>$('endm').textContent='End match',2500)}})
   on('lgo',()=>net?.start?.());on('ragain',()=>net?.start?.());on('rlob',()=>net?.lobby?.());on('lleave',leave);on('rleave',leave);on('quit',leave)
   on('lcopy',async()=>{const b=$('lcopy'),l=location.origin+location.pathname+'#'+net.code;try{await navigator.clipboard.writeText(l);b.textContent='Copied'}catch{b.textContent=l}setTimeout(()=>b.textContent='Copy link',1800)})
   const inv=()=>{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{5}$/.test(h)&&!net){menuOpen();$('code').value=h;say("You're invited to "+h+'. Type your name, then press Join.');N.value||N.focus()}}
