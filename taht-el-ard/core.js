@@ -127,10 +127,12 @@ export function make(M,seed=1){
   // ---- zombies
   const KINDS=['suit','worker','nurse','elder','woman','guard']
   function spawn(boss,role){const RL=ROLES[role];if(boss&&!BOSS[boss])boss='watch';const BB=BOSS[boss]
-    const r=S.round,sp=[];M.windows.forEach((w,i)=>{if(S.zones[w[5]]){const d=hyp(w[0]-P.x,w[1]-P.z)+Math.abs(w[4]-P.y)*3;sp.push([i,1/(4+d)**1.6])}})
-    M.tunnels.forEach((t,i)=>sp.push([-1-i,P.y>2?.004:.02]))
+    const r=S.round,sp=[];M.windows.forEach((w,i)=>{if(S.zones[w[5]]){const d=hyp(w[0]-P.x,w[1]-P.z)+Math.abs(w[4]-P.y)*3;sp.push([i,(i===S.lastW?.35:1)/(20+d)])}})
+    // close windows are only a bit more likely, and rarely the same one twice. tunnels get their own share
+    const ws=sp.reduce((a,q)=>a+q[1],0),ts=P.y>2?.08:.32;M.tunnels.forEach((t,i)=>sp.push([-1-i,ws*ts/(1-ts)/M.tunnels.length]))
     let s=0;for(const q of sp)s+=q[1];let k=rnd()*s,w=sp[0][0];for(const q of sp)if((k-=q[1])<0){w=q[0];break}
     if(boss)w=-1-(rnd()*2|0)
+    if(w>=0)S.lastW=w
     const run=clamp((r-2)/8,0,1),a=rnd(),sp0=a<run*.75?3.3+rnd()*1.0:a<run*.75+.35?1.9+rnd()*.5:.95+rnd()*.35
     const z={id:++S.id,kind:boss?'brute':RL?RL.kind:pick(KINDS),role:RL?role:null,boss,hp:boss?HP(r)*BB.hp+500:HP(r),st:'walk',t:0,x:0,y:0,z:0,yaw:0,sp:boss?BB.sp:Math.min(sp0,4.35),h:boss?2.25:1.78,cd:0,win:-1,slow:0,vy:0,ph:rnd()*9,stag:0,wob:rnd()*6.3,gait:sp0>2.8?'run':sp0>1.6?'walk':'slouch',lane:(rnd()-.5)*1.2,rest:0,hx:0,hy:0,hz:0}
     if(role==='thief'){z.sp=3.5;z.gait='run';z.hp*=.75}else if(role==='inspector'){z.sp=1.9;z.gait='walk';z.hp*=1.25;z.wcd=2+rnd()*3}else if(role==='seller'){z.sp=1.15;z.gait='slouch';z.hp*=1.4}

@@ -17,7 +17,7 @@ const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
 async function boot(){
   r=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.autoClear=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.info.autoReset=false
-  M=await fetch('map.json?2').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
+  M=await fetch('map.json?3').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
   const kinds=['suit','worker','nurse','elder','woman','guard','brute']
   const[,st,props,guns,arms,arms2,zg,zt]=await Promise.all([load(tl,()=>{}),glb('station'),glb('props'),glb('guns'),glb('arms'),glb('arms2'),Promise.all(kinds.map(glb)),Promise.all(kinds.map(tx))])
   $('lt').textContent='Turning the lights off...';await new Promise(q=>setTimeout(q,30))
@@ -44,6 +44,9 @@ function label(lines,w,h,o={}){const c=document.createElement('canvas');c.width=
 function glow(col,s=1){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.25,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);const m=new T.Sprite(new T.SpriteMaterial({map:W.gt||(W.gt=new T.CanvasTexture(c)),color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.scale.setScalar(s);return m}
 // ---- everything that isnt nailed to the station
 function furnish(){
+  // the level is missing a piece of wall left of the workshop door. its light is the next piece, mirrored
+  for(const[y0,y1,n,k]of[[0,1.35,'paint_teal',1.4],[1.35,3.6,'conc',4]]){const g=new T.PlaneGeometry(1.6,y1-y0),u=g.attributes.uv,q=g.attributes.position,l=[];for(let i=0;i<u.count;i++){const z=q.getX(i)-18.2,y=q.getY(i)+(y0+y1)/2;u.setXY(i,z/k,1-y/k);l.push(.6777-y*.00703,.7999+(z+17.4)*.00706)}g.setAttribute('uv1',new T.Float32BufferAttribute(l,2));const o=new T.Mesh(g,mat(n,'s'));o.position.set(-3,(y0+y1)/2,-18.2);o.rotation.y=-Math.PI/2;o.receiveShadow=true;scene.add(o)}
+
   const add=(o,x,y,z,ry=0,p=scene)=>{o.position.set(x,y,z);o.rotation.y=ry;p.add(o);return o}
   // windows and their planks
   W.win=M.windows.map((w,k)=>{const g=new T.Group;add(g,w[0]+w[2]*.02,w[4],w[1]+w[3]*.02,Math.atan2(w[2],w[3]));const b=[];for(let i=0;i<5;i++){const p=W.p('plank'),q=M.planks[k][i];p.position.set(q[0],q[1],q[2]);p.rotation.z=q[3];p.home=p.position.clone();p.hz=p.rotation.z;g.add(p);b.push(p)}return{g,b}});W.loose=[]
@@ -145,6 +148,7 @@ const AT={helwan:'pistol',magnum:'pistol',portsaid:'pistol',hakim:'rifle',saqr:'
 let shown={},msgT=0;const put=(i,v)=>{if(shown[i]!==v){shown[i]=v;$(i).textContent=v}},fmt=n=>n.toLocaleString('en-US')
 function say(a,b='',t=2.6){const m=$('msg');m.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}m.style.opacity=1;msgT=t}
 function hud(dt){const{S,P}=core,g=core.gun();msgT-=dt;if(msgT<0)$('msg').style.opacity=0
+  if(!S.power&&P.y>2.8&&!shown.dark&&msgT<0){shown.dark=1;say('The lights are out','Find the power switch. Its room is across the tracks',4)}
   put('hpn',`${Math.ceil(P.hp)}`);if(shown.mx!==P.max){shown.mx=P.max;const s=document.createElement('small');$('hpn').append(' ')}$('hpb').style.transform=`scaleX(${P.hp/P.max})`;$('life').style.width=P.max>100?'380px':'290px';$('stb').style.transform=`scaleX(${P.stam})`
   put('rn',S.round||'');put('rl',S.round?(S.wait>0?'Next round soon':`${S.left+(S.bossLeft||0)+S.zs.filter(z=>z.st!=='dead').length} left`):'');put('pts',fmt(P.pts));put('am',g?String(g.mag):'-');if(g&&shown.rs!==g.mag+'/'+g.res){shown.rs=g.mag+'/'+g.res;const s=document.createElement('small');s.textContent=' / '+g.res;$('am').textContent=g.mag;$('am').append(s);$('am').style.color=g.mag<=Math.ceil(core.mag(g)*.25)?'#ff7a66':''}
   put('stn',P.st===1?'Crouched':P.st===2?'Prone':'');put('gn',g?core.gname(g):'Your gun is in the machine');put('nd',`Grenades: ${P.nades}`);put('ht',P.heat&&g?.id==='saqr'?`Heat scope ${P.heatOn?'on':'off'} (${kname(KB.heat)})`:'')
