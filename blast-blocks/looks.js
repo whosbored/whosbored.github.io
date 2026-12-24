@@ -119,11 +119,12 @@ function scheme(bg,hot){
   return lit?{bg,hot,board:shade(bg,-.24),cell:shade(bg,-.4),slot:shade(bg,-.13),btn:shade(bg,.5),ink:'#1f1722',soft:shade(bg,-.68),onhot:'#fff',lit}
     :{bg,hot,board:shade(bg,-.42),cell:shade(bg,lum(bg)<.01?.1:.03),slot:shade(bg,-.2),btn:shade(bg,-.42),ink:'#fff6ec',soft:shade(bg,.68),onhot:'#1f1722',lit}
 }
-function pattern(k,c){
+// z shrinks it for the little previews
+function pattern(k,c,z=1){
   const a=c.lit?shade(c.bg,-.09):shade(c.bg,.075)
   return{plain:'none',dots:`radial-gradient(${a} 22%,#0000 24%) 0 0/34px 34px`,grid:`linear-gradient(${a} 2px,#0000 2px) 0 0/44px 44px,linear-gradient(90deg,${a} 2px,#0000 2px) 0 0/44px 44px`,
     stripes:`repeating-linear-gradient(45deg,${a} 0 20px,#0000 20px 40px)`,checks:`conic-gradient(${a} 25%,#0000 0 50%,${a} 0 75%,#0000 0) 0 0/80px 80px`,
-    zigzag:`linear-gradient(135deg,${a} 25%,#0000 25%) 0 0/40px 40px,linear-gradient(225deg,${a} 25%,#0000 25%) 0 0/40px 40px`}[k]
+    zigzag:`linear-gradient(135deg,${a} 25%,#0000 25%) 0 0/40px 40px,linear-gradient(225deg,${a} 25%,#0000 25%) 0 0/40px 40px`}[k].replace(/(\d+)px/g,(_,n)=>n*z+'px')
 }
 function block(s,tex,c,round,v=0){
   const t=document.createElement('canvas');t.width=t.height=s

@@ -25,7 +25,7 @@ const row=r=>Array.isArray(r)?[0,1,2,3,4,5].map(i=>int(r[i])):[0,0,0,0,0,0]
 // one entry per move: [move, which of the three pieces, board after it]. piece -1 = board got wiped
 const steps=h=>Array.isArray(h)?h.slice(0,40).map(e=>[int(e[0]),e[1]===-1?-1:int(e[1])%3,okBoard(e[2])]):[]
 const clockText=s=>(s/60|0)+':'+String(s%60).padStart(2,'0')
-const ding=()=>{beep(660,.2,.16);beep(990,.35,.16,'triangle',.13)}
+const ding=()=>snd('join')
 
 // ---- screens
 function view(k){
@@ -109,7 +109,7 @@ function results(o){
   race.next=o.done?0:performance.now()+BREAK*1000
   $('ragain').hidden=$('rlob').hidden=!net.start||!o.done;$('rw').hidden=o.done&&!!net.start;$('rw').textContent=o.done?'Waiting for the host...':''
   view('results')
-  if((o.done?o.win:won).includes(me))(o.done?[0,1,2,4]:[0,2]).forEach((k,i)=>beep(440*2**(k/6),.3,.15,'triangle',i*.12))
+  if((o.done?o.win:won).includes(me))snd(o.done?'match':'round');else if(o.done&&o.win.length)snd('lose');else snd('go',.6)
 }
 
 // ---- one race, same for host and guests
@@ -134,7 +134,7 @@ function raced(slot){
   if(!S.over)return
   S.stuck++;race.unlock=performance.now()+HOLD*1000
   pops.push({x:bx+u*4,y:by+u*2.2,m:'Stuck!',s:1.1,c:'#ff6b6b',t:performance.now()})
-  beep(220,.25,.12);beep(165,.4,.12,'triangle',.16)
+  snd('stuck')
 }
 function big(now){
   if(!race||race.done)return''
@@ -207,9 +207,9 @@ function raceTick(){
   if(!race)return
   const pre=now<race.start,left=Math.max(0,race.end-now),s=Math.ceil((pre?race.end-race.start:left)/1000)
   $('clock').textContent=clockText(s);$('clock').classList.toggle('hurry',!pre&&s<=10)
-  const n=pre?-Math.ceil((race.start-now)/1000):s
+  const n=pre?-Math.min(3,Math.ceil((race.start-now)/1000)):s
   if(n!=race.tick){
-    if(pre)beep(440,.12,.14);else if(race.tick<0)beep(880,.3,.16);else if(s<=10&&s)beep(s<=3?660:520,.09,.12)
+    if(pre)snd('tick');else if(race.tick<0)snd('go');else if(s<=10&&s)snd('last',1,s<=3?1.26:1)
     race.tick=n;ask()
   }
   if(S.over)ask()
@@ -217,7 +217,7 @@ function raceTick(){
     if(!calm)S.g.forEach((k,i)=>{if(k>=0)fx.push({i,k,t:now+(i>>3)*25})})
     race.out.push([S.moves-1,-1,blank]);wipe(S);race.dirty=true;hud();ask()
   }
-  if(!race.done&&now>=race.end){race.done=true;race.dirty=false;letgo();pops.push({x:bx+u*4,y:by+u*4,m:'Time!',s:1.3,c:'#fff3e6',t:now});beep(520,.5,.15);net.finish(mine(),race.out.splice(0));rivals();ask()}
+  if(!race.done&&now>=race.end){race.done=true;race.dirty=false;letgo();pops.push({x:bx+u*4,y:by+u*4,m:'Time!',s:1.3,c:'#fff3e6',t:now});net.finish(mine(),race.out.splice(0));rivals();ask()}
   if(race.next&&!$('results').hidden)$('rw').textContent='Next round in '+Math.max(0,Math.ceil((race.next-now)/1000))+'...'
 }
 
