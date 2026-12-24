@@ -507,7 +507,7 @@ function hud(){
 function grab(i){
   if(S.over||rep||S.tray[i]<0||locked())return
   if(held==i){letgo();return}
-  held=i;kb=null;snd('grab');ask()
+  held=i;kb=null;snd('grab',.5);ask()
 }
 function letgo(){held=-1;drag=press=false;kb=null;ask()}
 function place(){
