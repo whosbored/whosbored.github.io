@@ -9,5 +9,5 @@ const GAMES=[
 {name:'Blast Blocks',line:'Fit three blocks at a time, clear lines and keep your streak alive. Dress the blocks up however you want.',
  who:'Solo or race up to 6 players',url:'blast-blocks/',shot:'shots/blast-blocks.webp',glow:'#3fb4d6',rooms:'B'},
 {name:'Taht El Ard',line:'Zombies in a Cairo metro station. Buy guns, hold the platform, and let the train do the rest. Test version, not finished yet.',
- who:'Solo, needs a computer',url:'taht-el-ard/',shot:'shots/taht-el-ard.webp',glow:'#e2281b',test:1}
+ who:'Solo, needs a computer',url:'taht-el-ard/',shot:'shots/taht-el-ard.webp?2',glow:'#e2281b',test:1}
 ];
