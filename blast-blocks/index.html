@@ -64,6 +64,7 @@ body.racing #racebox{display:block}body.racing #btns,body.racing #keys,body.raci
 #clock{font:400 54px/1 Lilita,sans-serif;font-variant-numeric:tabular-nums}#clock.hurry{color:var(--hot)}
 #place{font-weight:800;font-size:18px;margin:4px 0 12px}#round{font:400 27px/1.1 Lilita,sans-serif;margin-bottom:8px}
 #tally{display:grid;gap:5px;margin-bottom:16px}#tally:empty{display:none}
+#mw{font-weight:800;font-size:16px;margin:-8px 0 14px}#mw:empty{display:none}
 #tally div{display:flex;align-items:center;gap:8px;background:var(--slot);border-radius:10px;padding:3px 11px;font-size:16px;font-weight:700}
 #tally span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tally b{font:400 21px/1.25 Lilita,sans-serif}#tally em{font-style:normal;font-size:13px;color:var(--soft);width:25px}
 #tally .me{background:var(--btn);font-weight:900}
@@ -119,7 +120,7 @@ body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:
 #side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 h1,#keys{display:none}#score{font-size:38px}#mult{font-size:24px}#home{order:9;width:100%;text-align:center}
 #btns button{padding:0 13px}#over{width:100%;padding:10px 14px;gap:6px}#over h2{font-size:22px}
-body.racing #side,body.racing #racebox{display:contents}#place{display:none}
+body.racing #side,body.racing #racebox{display:contents}#place,#mw{display:none}
 body.racing #app{grid-template:"round clock btns" auto "tally riv riv" auto "score riv riv" auto "mult riv riv" auto "stage stage stage" minmax(0,1fr)/minmax(0,1.15fr) auto minmax(0,1fr);gap:5px 10px;padding:8px 14px 20px}
 body.racing #app.crowd{grid-template:"round clock btns" auto "tally score mult" auto "riv riv riv" auto "stage stage stage" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
 #round{grid-area:round;font-size:20px;margin:0;align-self:center}#clock{grid-area:clock;font-size:34px;align-self:center}#racebox .row{grid-area:btns;justify-content:flex-end;flex-wrap:nowrap;gap:5px}#racebox button{min-height:36px;padding:0 8px;font-size:12px;white-space:nowrap}
@@ -149,7 +150,7 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
     <div id="sc"><div id="score">0</div><div class="lab">Best <span id="best">0</span></div></div>
     <div id="st"><div id="mult">No streak</div><div id="dots" title="Moves left to keep the streak"><i></i><i></i><i></i></div></div>
     <div class="row" id="btns"><button id="lookb" class="go">Change look</button><button id="friends">Race friends</button><button id="new">New game</button><button id="snd">Sound on</button></div>
-    <div id="racebox"><div id="round"></div><div id="tally"></div><div id="clock"></div><div id="place"></div><div class="row"><button id="quit">Leave</button><button id="endm" hidden>End match</button></div></div>
+    <div id="racebox"><div id="round"></div><div id="tally"></div><div id="mw"></div><div id="clock"></div><div id="place"></div><div class="row"><button id="quit">Leave</button><button id="endm" hidden>End match</button></div></div>
     <div id="over" role="status"><h2 id="oh"></h2><p id="op"></p><div class="row"><button class="go" id="again">Play again</button><button id="how">Show how it fit</button></div></div>
     <div id="keys">
       <kbd>1 2 3</kbd><span>pick a piece</span>
@@ -694,6 +695,6 @@ hud();new ResizeObserver(layout).observe($('stage'));layout()
 if(store.get('pic'))setPic(store.get('pic'))
 document.fonts?.ready.then(ask)
 </script>
-<script src="race.js?6"></script>
+<script src="race.js?7"></script>
 </body>
 </html>

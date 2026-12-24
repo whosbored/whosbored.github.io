@@ -1,6 +1,6 @@
 // race with friends. same setup as food fight: the host's browser keeps the scores and the clock,
 // everyone plays their own board and just sends it over when it changes
-const PRE='blastblocks1-',V=4,HOLD=3,MAX=6,POINTS=[10,7,5,3,2,1]
+const PRE='blastblocks1-',V=5,HOLD=3,MAX=6,POINTS=[10,7,5,3,2,1]
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),params=new URLSearchParams(local?location.search:'')
 const BREAK=5
 let LAG=0
@@ -62,18 +62,20 @@ function people(L){
 const nth=i=>['1st','2nd','3rd','4th','5th','6th'][i]
 // standings, best first. st = [id, name, rounds won, points, total score]
 const ranked=m=>m.st.slice().sort((a,b)=>m.two?b[2]-a[2]:b[3]-a[3]||b[4]-a[4])
-// the match so far: rounds won with a dot per win needed, or everyone's points when it's 3+
+// the match so far: rounds won with a dot per win needed, or everyone's points when it's 3+.
+// one round matches show who's won how many in this room instead
 function status(){
-  const m=race.m,rows=m.solo||m.best==1?[]:m.two?m.st.slice().sort((a,b)=>(b[0]==race.id)-(a[0]==race.id)):ranked(m)
-  $('round').textContent=m.solo?'Practice':m.best==1?'One round':'Round '+m.no+(m.two?'':' of '+m.best)
-  $('tally').className=m.two?'duel':'';$('tally').replaceChildren(...rows.map((q,i)=>{
-    const d=document.createElement('div'),add=(t,v)=>{const x=document.createElement(t);x.textContent=v;d.append(x);return x}
-    d.className=q[0]==race.id?'me':''
-    if(!m.two)add('em',nth(rows.findIndex(o=>o[3]==q[3]&&o[4]==q[4])))
-    add('span',q[0]==race.id?'You':clean(q[1]))
-    if(m.two){const p=add('i','');for(let k=0;k<(m.best+1)/2;k++){const o=document.createElement('u');if(k<q[2])o.className='on';p.append(o)}}
-    add('b',m.two?q[2]:q[3]);return d
+  const m=race.m,one=m.best==1,meFirst=(a,b)=>(b[0]==race.id)-(a[0]==race.id)
+  const rows=m.solo?[]:m.two?m.st.slice().sort(meFirst):one?m.st.slice().sort((a,b)=>b[5]-a[5]||meFirst(a,b)):ranked(m)
+  $('round').textContent=m.solo?'Practice':one?'Matches won':'Round '+m.no+(m.two?'':' of '+m.best)
+  $('tally').className=m.two?'duel':'';$('tally').replaceChildren(...rows.map(q=>{
+    const d=el('div',q[0]==race.id?'me':'')
+    if(!m.two&&!one)d.append(el('em','',nth(rows.findIndex(o=>o[3]==q[3]&&o[4]==q[4]))))
+    d.append(el('span','',q[0]==race.id?'You':clean(q[1])))
+    if(m.two&&!one)d.append(el('i','',...Array.from({length:(m.best+1)/2},(_,k)=>el('u',k<q[2]?'on':''))))
+    d.append(el('b','',one?q[5]:m.two?q[2]:q[3]));return d
   }))
+  $('mw').textContent=m.two&&!one&&rows.some(q=>q[5])?'Matches won: '+rows.map(q=>q[5]).join(' - '):''
 }
 const el=(t,c,...kids)=>{const x=document.createElement(t);if(c)x.className=c;x.append(...kids);return x}
 const num=v=>v.toLocaleString('en')
@@ -233,7 +235,7 @@ async function host(){
   const list=()=>[[myName(),me.w,me.r],...named().map(c=>[c.name,c.w,c.r])]
   const lobby=()=>{if(match)return;people({code,p:list(),me:0,set});named().forEach((c,i)=>send(c.c,{t:'lobby',p:list(),me:i+1,set}))}
   const hold=c=>send(c.c,{t:'lobby',p:list(),me:named().indexOf(c)+1,set,busy:match.two||match.solo||match.no>=match.best?"They're in the middle of a match. You're in the next one.":"They're playing. You're in from the next round."})
-  const info=()=>({no:match.no,best:match.best,two:match.two,solo:match.solo,h:match.h,st:[...match.ps].map(([i,p])=>[i,p.n,p.w,p.pts,p.tot])})
+  const info=()=>({no:match.no,best:match.best,two:match.two,solo:match.solo,h:match.h,st:[...match.ps].map(([i,p])=>[i,p.n,p.w,p.pts,p.tot,(i?named().find(c=>c.id==i):me)?.w||0])})
   const enter=(i,n)=>match.ps.set(i,{n,w:0,pts:0,tot:0})
   const round=()=>{
     if(!match.two&&!match.solo)named().forEach(c=>{if(!match.ps.has(c.id))enter(c.id,c.name)})
