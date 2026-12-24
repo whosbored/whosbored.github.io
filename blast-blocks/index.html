@@ -63,12 +63,13 @@ label.tick input{width:22px;height:22px;accent-color:var(--hot)}
 body.racing #racebox{display:block}body.racing #btns,body.racing #keys,body.racing #home,body.racing .lab{display:none}
 #clock{font:400 48px/1 Lilita,sans-serif;font-variant-numeric:tabular-nums}#clock.hurry{color:var(--hot)}
 #place{font-weight:800;font-size:18px;margin:4px 0 12px}#round{font-weight:800;font-size:17px}#tally{font-weight:800;color:var(--soft);margin-bottom:10px}
-body.racing #app{grid-template-columns:200px minmax(0,1fr) 210px;gap:20px;max-width:none}
+body.racing #app{grid-template-columns:200px minmax(0,1fr) var(--col,210px);gap:20px;max-width:none}
 body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:center}
-#rivals div{display:flex;gap:10px;align-items:center}#rivals canvas{width:92px;height:92px;border-radius:9px;flex:none}
+#rivals div{display:flex;gap:10px;align-items:center}#rivals canvas{width:var(--m,92px);height:var(--m,92px);border-radius:calc(var(--m,92px)*.07);flex:none}
 #rivals div{position:relative}#rivals canvas{box-shadow:0 0 0 calc(var(--g,0)*4px) var(--hot),0 0 calc(var(--g,0)*22px) var(--hot);transition:box-shadow .3s,filter .3s}
 #rivals .stuck canvas{filter:grayscale(.7) brightness(.85)}#rivals .shake{animation:shake .4s}
-#rivals i{position:absolute;left:46px;top:34%;transform:translateX(-50%);font:400 19px/1 Lilita,sans-serif;color:#fff6ec;text-shadow:0 0 3px #1f1722,0 2px 3px #1f1722,0 0 6px #1f1722;pointer-events:none;animation:up 1s forwards}
+#rivals i{position:absolute;left:calc(var(--m,92px)/2);top:34%;transform:translateX(-50%);font:400 19px/1 Lilita,sans-serif;color:#fff6ec;text-shadow:0 0 3px #1f1722,0 2px 3px #1f1722,0 0 6px #1f1722;pointer-events:none;animation:up 1s forwards}
+#rivals.big div{flex-direction:column;align-items:stretch;gap:5px}#rivals.big p{order:-1;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px}#rivals.big em{grid-column:1/-1}#rivals.big b{font-size:17px}#rivals.big span{font-size:24px}#rivals.big i{left:50%;top:55%;font-size:clamp(22px,calc(var(--m)*.15),40px)}
 @keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 @keyframes up{0%{opacity:0;margin-top:8px}20%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-22px}}
 .lab2{display:flex;justify-content:space-between;align-items:baseline}#lenv{font:400 24px/1 Lilita,sans-serif}
@@ -104,12 +105,13 @@ h1,#keys{display:none}#score{font-size:38px}#mult{font-size:24px}#home{order:9;w
 #btns button{padding:0 13px}#over{width:100%;padding:10px 14px;gap:6px}#over h2{font-size:22px}
 body.racing #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:8px}
 body.racing #side{display:grid;grid-template-columns:1fr auto auto}body.racing #score{font-size:32px}body.racing #racebox{display:flex;align-items:center;gap:4px 12px;grid-column:1/-1;flex-wrap:wrap}#clock{font-size:30px;order:-1}#place,#round,#tally{margin:0;font-size:14px}#racebox .row{margin-left:auto}#racebox button{min-height:34px;padding:0 10px;font-size:13px}#rivals i{left:50%;top:14px;font-size:15px}
-body.racing #rivals{order:0;flex-direction:row;justify-content:center;gap:8px}#rivals div{flex-direction:column;gap:2px;width:62px}#rivals canvas{width:52px;height:52px;border-radius:6px}#rivals p{text-align:center;width:100%;font-size:12px}#rivals span{font-size:14px}#rivals em{font-size:11px;min-height:14px}
+body.racing #rivals{order:0;flex-direction:row;justify-content:center;gap:8px}#rivals div{flex-direction:column;gap:2px;width:62px}#rivals p{text-align:center;width:100%;font-size:12px}#rivals span{font-size:14px}#rivals em{font-size:11px;min-height:14px}
+#rivals.beside{gap:18px}#rivals.beside div{flex-direction:row;gap:9px;width:auto}#rivals.beside p{text-align:left;width:auto;min-width:58px;font-size:15px}#rivals.beside span{font-size:20px}#rivals.beside em{font-size:12px}#rivals.beside i{left:calc(var(--m)/2);top:34%;font-size:17px}
 body.racing #stage{order:1}
 #look{top:auto;height:58%;width:100%;border-radius:20px 20px 0 0}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){
 #app{grid-template-columns:165px minmax(0,1fr);padding:8px 14px;gap:14px}
-body.racing #app{grid-template-columns:140px minmax(0,1fr) 120px;gap:10px}#clock{font-size:28px}#place,#tally,#round{margin:0 0 3px;font-size:13px}#racebox button{min-height:32px;padding:0 9px;font-size:13px}#rivals i{left:22px;font-size:14px}body.racing #rivals{gap:4px}#rivals canvas{width:44px;height:44px}#rivals div{gap:6px}#rivals p{font-size:12px}#rivals span{font-size:15px}#rivals em{display:none}.card{padding:14px;gap:8px}
+body.racing #app{grid-template-columns:140px minmax(0,1fr) var(--col,120px);gap:10px}#clock{font-size:28px}#place,#tally,#round{margin:0 0 3px;font-size:13px}#racebox button{min-height:32px;padding:0 9px;font-size:13px}#rivals i{left:22px;font-size:14px}body.racing #rivals{gap:6px}#rivals.big b{font-size:13px}#rivals.big span{font-size:16px}#rivals div{gap:6px}#rivals p{font-size:12px}#rivals span{font-size:15px}#rivals em{display:none}.card{padding:14px;gap:8px}
 h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#over{padding:9px;gap:5px}#over h2{font-size:20px}#over p{font-size:13px}#btns button{padding:0 11px;min-height:38px}#home{order:9;width:auto;text-align:left}#look{top:0;height:auto;width:min(360px,60%);border-radius:0}}
 @media(pointer:coarse){#keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -668,6 +670,6 @@ hud();new ResizeObserver(layout).observe($('stage'));layout()
 if(store.get('pic'))setPic(store.get('pic'))
 document.fonts?.ready.then(ask)
 </script>
-<script src="race.js?3"></script>
+<script src="race.js?4"></script>
 </body>
 </html>

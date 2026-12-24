@@ -91,7 +91,7 @@ function begin(o){
   const now=performance.now()
   race={id:o.id,seed:o.seed,m:o.m,start:now+o.wait*1000,end:now+(o.wait+o.left)*1000,unlock:0,ps:new Map(),done:false,tick:999,dirty:true,out:[],mine:new Set,next:0}
   for(const[i,n]of o.ps)race.ps.set(i,{n:clean(n),r:row(),log:[]})
-  S=racer(o.seed);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0;$('rivals').replaceChildren()
+  S=racer(o.seed);fx=[];pops=[];rep=null;squish=null;shown=0;$('score').textContent=0;$('rivals').replaceChildren();$('rivals').dataset.n=''
   document.body.classList.remove('dead');document.body.classList.add('racing');letgo();hud();view(null);status();rivals();layout()
   $('endm').hidden=!net.start
 }
@@ -132,13 +132,28 @@ function update(p,r,h){
   if(gain>=100)p.pop='+'+gain.toLocaleString('en')
   if(stuck)p.shake=true
 }
+// friends' boards get as big as there's room for, so 1 friend is big and 5 still fit
+function fit(){
+  if(!race)return
+  const n=race.ps.size-1,W=innerWidth,H=innerHeight,box=$('rivals').style,low=H<=560&&W>=H,phone=!low&&(W<=760||W<=H)
+  let big=false,m=0
+  if(phone)m=n<2?88:n<3?78:52
+  else{
+    const h=H-(low?16:44),free=W-(low?178:296)-h/8.3*11.9
+    m=Math.floor(Math.min(low?Math.max(118,Math.min(free,170)):Math.max(W<1200?160:200,Math.min(free,320)),(h-(n-1)*12)/Math.max(n,1)-46))
+    big=m>=(low?70:100);if(!big)m=low?44:Math.floor(Math.max(92,Math.min(120,(h-(n-1)*12)/n)))
+  }
+  box.setProperty('--m',m+'px');$('app').style.setProperty('--col',(big?m:low?120:m+112)+'px')
+  $('rivals').className=big?'big':phone&&n<3?'beside':''
+}
 function rivals(){
   if(!race)return
+  if($('rivals').dataset.n!=race.ps.size){$('rivals').dataset.n=race.ps.size;fit()}
   const l=[...race.ps].filter(([i])=>i!=race.id).sort((a,b)=>b[1].r[0]-a[1].r[0]||a[0]-b[0]),box=$('rivals')
   for(const k of[...box.children])if(!race.ps.has(+k.dataset.i))k.remove()
   l.forEach(([i,p],at)=>{
     let d=box.querySelector(`[data-i="${i}"]`)
-    if(!d){d=document.createElement('div');d.dataset.i=i;d.innerHTML='<canvas width="136" height="136"></canvas><p><b></b><span></span><em></em></p>'}
+    if(!d){d=document.createElement('div');d.dataset.i=i;d.innerHTML='<canvas width="400" height="400"></canvas><p><b></b><span></span><em></em></p>'}
     if(box.children[at]!=d)box.insertBefore(d,box.children[at]||null)
     const ahead=p.r[4]-S.moves,c=d.firstChild
     d.querySelector('b').textContent=p.n;d.querySelector('span').textContent=p.r[0].toLocaleString('en')
@@ -146,10 +161,14 @@ function rivals(){
     d.classList.toggle('stuck',!!p.r[5]);d.style.setProperty('--g',p.r[1]>1?Math.min(1,.25+p.r[1]*.08):0)
     if(p.pop){const s=document.createElement('i');s.textContent=p.pop;d.querySelector('i')?.remove();d.append(s);setTimeout(()=>s.remove(),1000);p.pop=''}
     if(p.shake){p.shake=false;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
-    const g=visible(p),key=g+C.cell+colors().join()
+    const g=visible(p),key=g+C.cell+colors().join()+look.tex+look.shape
     if(d.dataset.b!=key){
-      d.dataset.b=key;const q=c.getContext('2d'),cs=colors();q.fillStyle=C.board;q.fillRect(0,0,136,136)
-      for(let j=0;j<64;j++){const v=g[j];q.fillStyle=v=='.'?C.cell:cs[+v];q.beginPath();q.roundRect(4+(j&7)*16+1,4+(j>>3)*16+1,14,14,v=='.'?2:3);q.fill()}
+      d.dataset.b=key;const q=c.getContext('2d'),R=SHAPE[look.shape][1]*42;q.fillStyle=C.board;q.fillRect(0,0,400,400)
+      for(let j=0;j<64;j++){
+        const v=g[j],x=8+(j&7)*48,y=8+(j>>3)*48
+        q.fillStyle=C.cell;q.beginPath();q.roundRect(x+3,y+3,42,42,R);q.fill()
+        if(v!='.')q.drawImage(tiles[+v][(j*5+(j>>3)*3)&3],x,y,48,48)
+      }
     }
   })
   const all=[...race.ps].map(([i,p])=>i==race.id?S.score:p.r[0]),at=all.filter(v=>v>S.score).length
@@ -323,6 +342,7 @@ function leave(){
   view(null);say('')
 }
 
+addEventListener('resize',fit)
 addEventListener('pagehide',()=>net?.close())
 // a worker so the clock keeps going when you're on another tab
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)']))).onmessage=raceTick}catch{setInterval(raceTick,50)}
