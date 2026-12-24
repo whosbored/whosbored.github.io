@@ -35,6 +35,7 @@ main{justify-content:flex-start}
 .on:hover .scr,.on:focus-visible .scr{box-shadow:0 0 0 3px #fff,0 0 70px 4px var(--glow)}
 .on:hover .play,.on:focus-visible .play{opacity:1}
 .soon{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-5deg;background:#ffd84f;color:var(--ink);padding:clamp(8px,1.2vw,16px) clamp(12px,1.5vw,20px);font-size:23px;line-height:1;box-shadow:0 5px 8px #0005}
+.soon.test{left:auto;right:-3%;top:auto;bottom:-6%;translate:none;rotate:-4deg;font-size:clamp(15px,1.5vw,21px);padding:.4em .7em;z-index:1}
 .pc:nth-child(odd) .soon{rotate:4deg;background:#ff9db0}
 #code{background:#ffe66b;color:var(--ink);padding:14px 16px 16px;rotate:2deg;width:232px;flex:none;box-shadow:0 7px 14px #0006}
 #code label{display:block;margin-bottom:8px;line-height:1.15;font-size:21px}
@@ -63,7 +64,7 @@ main{gap:0}#top{margin-bottom:clamp(92px,21vh,165px)}
 <section id="rows"></section>
 <p id="keys"><kbd>Enter</kbd> play &nbsp; <kbd>C</kbd> type a code</p>
 </main>
-<script src="games.js"></script>
+<script src="games.js?2"></script>
 <script>
 const $=i=>document.getElementById(i),pcs=[];
 let cur=0;
@@ -71,7 +72,7 @@ const pick=i=>{cur=i;const g=GAMES[i];$('info').innerHTML='<b></b><span></span>'
 const guts='<div class="scr"></div><div class="neck"></div><div class="base"></div><div class="keys"></div><div class="mouse"></div><span class="tag">-</span>';
 GAMES.forEach((g,i)=>{
   const a=document.createElement('a');a.className='pc on';a.href=g.url;a.style.setProperty('--glow',g.glow);a.setAttribute('aria-label','Play '+g.name);a.innerHTML=guts;
-  a.firstChild.innerHTML='<img alt="" width="640" height="360"><span class="play">Play</span>';a.querySelector('img').src=g.shot;a.querySelector('.tag').textContent=g.name;
+  a.firstChild.innerHTML='<img alt="" width="640" height="360"><span class="play">Play</span>';a.querySelector('img').src=g.shot;a.querySelector('.tag').textContent=g.name;if(g.test){a.firstChild.insertAdjacentHTML('beforeend','<span class="soon test">test version</span>');a.setAttribute('aria-label','Play '+g.name+', test version')}
   a.onmouseenter=a.onfocus=()=>pick(i);pcs.push(a)});
 let n=0;
 const seat=()=>{

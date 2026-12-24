@@ -1,0 +1,4 @@
+People: MakeHuman data (CC0) built with ara3d (MIT). Motion capture: mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
+Sounds: Kenney, OpenGameArt authors and SFX Kit by Wyzowl (CC0).
+three.js (MIT, see lib/three-LICENSE.txt). Cairo font (SIL Open Font License, see lib/cairo-LICENSE.txt).
+Station, guns, train, textures and signs were made for this game.
