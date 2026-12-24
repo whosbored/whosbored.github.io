@@ -1,6 +1,6 @@
 // race with friends. same setup as food fight: the host's browser keeps the scores and the clock,
 // everyone plays their own board and just sends it over when it changes
-const PRE='blastblocks1-',V=3,HOLD=3,MAX=6,POINTS=[10,7,5,3,2,1]
+const PRE='blastblocks1-',V=4,HOLD=3,MAX=6,POINTS=[10,7,5,3,2,1]
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),params=new URLSearchParams(local?location.search:'')
 const BREAK=5
 let LAG=0
@@ -62,28 +62,52 @@ function people(L){
 const nth=i=>['1st','2nd','3rd','4th','5th','6th'][i]
 // standings, best first. st = [id, name, rounds won, points, total score]
 const ranked=m=>m.st.slice().sort((a,b)=>m.two?b[2]-a[2]:b[3]-a[3]||b[4]-a[4])
+// the match so far: rounds won with a dot per win needed, or everyone's points when it's 3+
 function status(){
-  const m=race.m,me=m.st.find(q=>q[0]==race.id),o=m.st.find(q=>q[0]!=race.id)
+  const m=race.m,rows=m.solo||m.best==1?[]:m.two?m.st.slice().sort((a,b)=>(b[0]==race.id)-(a[0]==race.id)):ranked(m)
   $('round').textContent=m.solo?'Practice':m.best==1?'One round':'Round '+m.no+(m.two?'':' of '+m.best)
-  $('tally').textContent=m.solo||m.best==1||!me?'':m.two?(o?'You '+me[2]+' - '+o[2]+' '+clean(o[1]):''):'Match: '+me[3]+' points, '+nth(ranked(m).indexOf(me))
+  $('tally').className=m.two?'duel':'';$('tally').replaceChildren(...rows.map((q,i)=>{
+    const d=document.createElement('div'),add=(t,v)=>{const x=document.createElement(t);x.textContent=v;d.append(x);return x}
+    d.className=q[0]==race.id?'me':''
+    if(!m.two)add('em',nth(rows.findIndex(o=>o[3]==q[3]&&o[4]==q[4])))
+    add('span',q[0]==race.id?'You':clean(q[1]))
+    if(m.two){const p=add('i','');for(let k=0;k<(m.best+1)/2;k++){const o=document.createElement('u');if(k<q[2])o.className='on';p.append(o)}}
+    add('b',m.two?q[2]:q[3]);return d
+  }))
 }
+const el=(t,c,...kids)=>{const x=document.createElement(t);if(c)x.className=c;x.append(...kids);return x}
+const num=v=>v.toLocaleString('en')
 function results(o){
-  const me=race.id,m=race.m=o.m,l=o.l,top=l[0][2],won=l.filter(q=>q[2]==top),name=i=>i==me?'You':clean((m.st.find(q=>q[0]==i)||[0,'?'])[1])
-  const verb=(w,x)=>w.length>1?w.map(name).join(' and ')+' tie'+(x?' for the match':'')+'!':name(w[0])+(w[0]==me?' win':' wins')+(x?' the match!':' round '+m.no+'!')
-  const fill=(id,head,rows)=>{
-    const t=$(id);t.replaceChildren();t.hidden=!rows
-    if(rows)for(const[i,q]of[head,...rows].entries()){const tr=t.insertRow();q.c.forEach(v=>{const x=document.createElement(i?'td':'th');x.textContent=v;tr.append(x)});if(q.me)tr.className='me'}
-  }
-  $('rh').textContent=m.solo?'Time!':o.done?(m.best==1&&won.length==1?name(won[0][0])+(won[0][0]==me?' win!':' wins!'):verb(o.win,m.best>1)):o.again?'Tie! That one gets replayed':verb(won.map(q=>q[0]))
+  const me=race.id,m=race.m=o.m,l=o.l,top=l[0][2],won=l.filter(q=>q[2]==top).map(q=>q[0]),who=i=>i==me?'You':clean((m.st.find(q=>q[0]==i)||[0,'?'])[1])
+  const says=(w,x)=>w.length>1?w.map(who).join(' and ')+' tie!':who(w[0])+(w[0]==me?' win':' wins')+x
+  $('rh').textContent=m.solo?'Time!':o.done?says(o.win,m.best>1?' the match!':'!'):o.again?"Tie! We'll replay that one":says(won,' round '+m.no+'!')
   $('rn').textContent=o.left?clean(o.left)+' left the match.':'';$('rn').hidden=!o.left
-  const pts=!m.two&&!m.solo
-  fill('rt',{c:['','This round','Score','Streak','Stuck',...(pts?['Points']:[])]},l.map(q=>({me:q[0]==me,c:[q[5]+1,clean(q[1]),q[2].toLocaleString('en'),'x'+q[4],q[3],...(pts?['+'+q[6]]:[])]})))
-  fill('rm',{c:m.two?['Match','Rounds won']:['Match','Points','Total score']},m.solo||m.best==1?null:ranked(m).map(q=>({me:q[0]==me,c:m.two?[clean(q[1]),q[2]]:[clean(q[1]),q[3],q[4].toLocaleString('en')]})))
-  fill('rs',{c:['Since the room opened','Matches won','Rounds won']},o.done&&!m.solo?o.b.map(q=>({me:q[3]==me,c:[clean(q[0]),q[1],q[2]]})):null)
+  const box=$('sum'),mine=l.find(q=>q[0]==me),them=l.find(q=>q[0]!=me);box.replaceChildren()
+  if(m.solo)box.append(el('div','vs one',el('div','me',el('b','',num(mine[2])),el('span','','points'))))
+  else if(m.two&&them){
+    // you on the left, them on the right, rounds in the middle
+    const w=i=>m.st.find(q=>q[0]==i)[2],side=(q,v,x)=>el('div',(x?'win ':'')+(q[0]==me?'me':''),el('b','',v),el('span','',who(q[0]))),one=m.best==1
+    const a=one?mine[2]:w(me),b=one?them[2]:w(them[0]);box.append(el('div','vs'+(one?' long':''),side(mine,num(a),a>b),el('em','','-'),side(them,num(b),b>a)))
+    if(!one){
+      const t=el('div','rounds'),add=(x,n,y)=>t.append(el('span',x>y?'win':'',num(x)),el('em','',n),el('span',y>x?'win':'',num(y)))
+      m.h.forEach((h,k)=>{const g=i=>(h.find(q=>q[0]==i)||[0,0])[1];add(g(me),'Round '+(k+1),g(them[0]))})
+      if(o.again)add(mine[2],'Tie',them[2]);box.append(t)
+    }
+  }else if(!m.two){
+    // one row each: place, name, points per round, total
+    const t=el('table'),one=m.best==1,rows=one?l:ranked(m),n=m.h.length
+    if(!one)t.append(el('tr','',el('th'),el('th'),...m.h.map((_,k)=>el('th',k==n-1?'now':'','R'+(k+1))),el('th','','Total')))
+    rows.forEach(q=>{
+      const at=one?q[5]:rows.findIndex(x=>x[3]==q[3]&&x[4]==q[4]),now=l.find(x=>x[0]==q[0]),name=el('td','name',who(q[0]))
+      if(!one&&now)name.append(el('small','','scored '+num(now[2])))
+      t.append(el('tr',q[0]==me?'me':'',el('td','at',nth(at)),name,...(one?[]:m.h.map((h,k)=>{const x=h.find(x=>x[0]==q[0]);return el('td',k==n-1?'now':'',x?'+'+x[2]:'-')})),el('td','tot',num(one?q[2]:q[3]))))
+    });box.append(t)
+  }
+  $('rs').textContent=o.done&&!m.solo?'Matches won in this room: '+o.b.map(q=>(q[3]==me?'You':clean(q[0]))+' '+q[1]).join(', '):''
   race.next=o.done?0:performance.now()+BREAK*1000
   $('ragain').hidden=$('rlob').hidden=!net.start||!o.done;$('rw').hidden=o.done&&!!net.start;$('rw').textContent=o.done?'Waiting for the host...':''
   view('results')
-  if((o.done?o.win:won.map(q=>q[0])).includes(me))(o.done?[0,1,2,4]:[0,2]).forEach((k,i)=>beep(440*2**(k/6),.3,.15,'triangle',i*.12))
+  if((o.done?o.win:won).includes(me))(o.done?[0,1,2,4]:[0,2]).forEach((k,i)=>beep(440*2**(k/6),.3,.15,'triangle',i*.12))
 }
 
 // ---- one race, same for host and guests
@@ -137,14 +161,14 @@ function fit(){
   if(!race)return
   const n=race.ps.size-1,W=innerWidth,H=innerHeight,box=$('rivals').style,low=H<=560&&W>=H,phone=!low&&(W<=760||W<=H)
   let big=false,m=0
-  if(phone)m=n<2?88:n<3?78:52
+  if(phone)m=Math.floor(Math.min(n<2?W*.26:n<3?W*.2:W*.135,170))
   else{
     const h=H-(low?16:44),free=W-(low?178:296)-h/8.3*11.9
     m=Math.floor(Math.min(low?Math.max(118,Math.min(free,170)):Math.max(W<1200?160:200,Math.min(free,320)),(h-(n-1)*12)/Math.max(n,1)-46))
     big=m>=(low?70:100);if(!big)m=low?44:Math.floor(Math.max(92,Math.min(120,(h-(n-1)*12)/n)))
   }
   box.setProperty('--m',m+'px');$('app').style.setProperty('--col',(big?m:low?120:m+112)+'px')
-  $('rivals').className=big?'big':phone&&n<3?'beside':''
+  $('rivals').className=big?'big':phone&&n==1?'beside':'';$('app').classList.toggle('crowd',n>2)
 }
 function rivals(){
   if(!race)return
@@ -209,7 +233,7 @@ async function host(){
   const list=()=>[[myName(),me.w,me.r],...named().map(c=>[c.name,c.w,c.r])]
   const lobby=()=>{if(match)return;people({code,p:list(),me:0,set});named().forEach((c,i)=>send(c.c,{t:'lobby',p:list(),me:i+1,set}))}
   const hold=c=>send(c.c,{t:'lobby',p:list(),me:named().indexOf(c)+1,set,busy:match.two||match.solo||match.no>=match.best?"They're in the middle of a match. You're in the next one.":"They're playing. You're in from the next round."})
-  const info=()=>({no:match.no,best:match.best,two:match.two,solo:match.solo,st:[...match.ps].map(([i,p])=>[i,p.n,p.w,p.pts,p.tot])})
+  const info=()=>({no:match.no,best:match.best,two:match.two,solo:match.solo,h:match.h,st:[...match.ps].map(([i,p])=>[i,p.n,p.w,p.pts,p.tot])})
   const enter=(i,n)=>match.ps.set(i,{n,w:0,pts:0,tot:0})
   const round=()=>{
     if(!match.two&&!match.solo)named().forEach(c=>{if(!match.ps.has(c.id))enter(c.id,c.name)})
@@ -218,7 +242,7 @@ async function host(){
   }
   const go=()=>{
     if(on())return
-    const n=named();match={no:1,best:n.length?set.best:1,len:set.len,two:n.length==1,solo:!n.length,ps:new Map(),over:false}
+    const n=named();match={no:1,best:n.length?set.best:1,len:set.len,two:n.length==1,solo:!n.length,ps:new Map(),h:[],over:false}
     enter(0,myName());n.forEach(c=>enter(c.id,c.name));round()
   }
   // l is empty when the match ends because someone left between rounds
@@ -228,6 +252,7 @@ async function host(){
     l.forEach(q=>{q[5]=l.filter(o=>o[2]>q[2]).length;q[6]=match.two||match.solo?0:POINTS[q[5]]})
     const first=l.filter(q=>!q[5]),again=!gone&&match.two&&first.length>1
     const who=i=>i?named().find(c=>c.id==i):me
+    if(!again&&!gone)match.h.push(l.map(q=>[q[0],q[2],q[6]]))
     if(!again&&!gone)for(const q of l){const p=match.ps.get(q[0]);p.pts+=q[6];p.tot+=q[2];if(!q[5]&&first.length<l.length){p.w++;who(q[0]).r++}}
     const done=!!gone||match.solo||!again&&(match.two?[...match.ps.values()].some(p=>p.w>=(match.best+1)/2):match.no>=match.best)
     let win=[]

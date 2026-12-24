@@ -61,8 +61,14 @@ label.tick input{width:22px;height:22px;accent-color:var(--hot)}
 [hidden]{display:none!important}
 #racebox,#rivals{display:none}
 body.racing #racebox{display:block}body.racing #btns,body.racing #keys,body.racing #home,body.racing .lab{display:none}
-#clock{font:400 48px/1 Lilita,sans-serif;font-variant-numeric:tabular-nums}#clock.hurry{color:var(--hot)}
-#place{font-weight:800;font-size:18px;margin:4px 0 12px}#round{font-weight:800;font-size:17px}#tally{font-weight:800;color:var(--soft);margin-bottom:10px}
+#clock{font:400 54px/1 Lilita,sans-serif;font-variant-numeric:tabular-nums}#clock.hurry{color:var(--hot)}
+#place{font-weight:800;font-size:18px;margin:4px 0 12px}#round{font:400 27px/1.1 Lilita,sans-serif;margin-bottom:8px}
+#tally{display:grid;gap:5px;margin-bottom:16px}#tally:empty{display:none}
+#tally div{display:flex;align-items:center;gap:8px;background:var(--slot);border-radius:10px;padding:3px 11px;font-size:16px;font-weight:700}
+#tally span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tally b{font:400 21px/1.25 Lilita,sans-serif}#tally em{font-style:normal;font-size:13px;color:var(--soft);width:25px}
+#tally .me{background:var(--btn);font-weight:900}
+#tally.duel div{padding:5px 13px;font-size:19px}#tally.duel b{font-size:36px;line-height:1.1}
+#tally i{display:flex;gap:4px}#tally u{width:11px;height:11px;border-radius:4px;background:var(--board)}#tally .me u{background:var(--slot)}#tally u.on,#tally .me u.on{background:var(--hot)}
 body.racing #app{grid-template-columns:200px minmax(0,1fr) var(--col,210px);gap:20px;max-width:none}
 body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:center}
 #rivals div{display:flex;gap:10px;align-items:center}#rivals canvas{width:var(--m,92px);height:var(--m,92px);border-radius:calc(var(--m,92px)*.07);flex:none}
@@ -94,7 +100,17 @@ body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:
 .two{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 #lc{font:400 38px/1 Lilita,sans-serif;letter-spacing:4px;user-select:text;-webkit-user-select:text}
 #ll{display:grid;gap:7px}#ll div{display:flex;gap:10px;align-items:center;background:var(--slot);border-radius:11px;padding:7px 11px}#ll canvas{width:28px;height:28px}#ll span{margin-left:auto;font-size:14px;text-align:right}
-.card table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.card th{font-size:13px;text-align:left;color:var(--soft);padding:3px 6px}.card td{padding:6px;border-top:2px solid var(--slot)}.card tr.me td{font-weight:900;background:var(--slot)}
+#sum:empty,#rs:empty{display:none}#rs{color:var(--soft);font-size:15px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:10px}.vs.one{grid-template-columns:1fr}
+.vs div{background:var(--slot);border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;gap:2px}.vs b{font:400 64px/1 Lilita,sans-serif}.vs.long b,.vs.one b{font-size:42px}.vs span{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+.vs .win{background:var(--hot);color:var(--onhot)}.vs em{font:400 34px/1 Lilita,sans-serif;color:var(--soft)}
+.rounds{display:grid;grid-template-columns:1fr auto 1fr;gap:7px 16px;text-align:center;font-size:18px;margin-top:14px;align-items:baseline;font-variant-numeric:tabular-nums}.rounds em{font-style:normal;font-size:14px;color:var(--soft)}.rounds span{color:var(--soft)}.rounds .win{font-weight:900;color:var(--ink)}
+#sum table{border-collapse:separate;border-spacing:0 5px;width:100%;font-variant-numeric:tabular-nums}#sum th{font-size:13px;color:var(--soft);font-weight:700;padding:0 3px;text-align:center}
+#sum td{background:var(--slot);padding:6px 3px;text-align:center;font-size:14px;color:var(--soft)}#sum .now{color:var(--ink);font-weight:900}#sum td:first-child{border-radius:11px 0 0 11px;padding-left:10px;text-align:left}#sum td:last-child{border-radius:0 11px 11px 0;padding-right:12px}
+#sum td.name{text-align:left;font-size:17px;font-weight:800;color:var(--ink);line-height:1.15}#sum small{display:block;white-space:nowrap;font-size:12px;font-weight:600;color:var(--soft)}#sum td.tot{font:400 25px/1 Lilita,sans-serif;color:var(--ink);text-align:right}
+#sum .me td{background:var(--btn)}
+#turn{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);place-items:center;text-align:center}#turn h2{font:400 26px/1.1 Lilita,sans-serif;margin:8px 0 0}
+@media(pointer:coarse) and (min-aspect-ratio:3/2) and (min-width:500px) and (max-height:480px){#turn{display:grid}}
 @media(min-width:1000px){body.looking #app{padding-right:424px;max-width:none}}
 @media(min-width:761px) and (min-height:561px){#btns{display:grid;grid-template-columns:1fr 1fr}#btns button{padding:0 4px;font-size:14px}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
@@ -103,15 +119,22 @@ body.racing #rivals{display:flex;flex-direction:column;gap:12px;justify-content:
 #side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 h1,#keys{display:none}#score{font-size:38px}#mult{font-size:24px}#home{order:9;width:100%;text-align:center}
 #btns button{padding:0 13px}#over{width:100%;padding:10px 14px;gap:6px}#over h2{font-size:22px}
-body.racing #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:8px}
-body.racing #side{display:grid;grid-template-columns:1fr auto auto}body.racing #score{font-size:32px}body.racing #racebox{display:flex;align-items:center;gap:4px 12px;grid-column:1/-1;flex-wrap:wrap}#clock{font-size:30px;order:-1}#place,#round,#tally{margin:0;font-size:14px}#racebox .row{margin-left:auto}#racebox button{min-height:34px;padding:0 10px;font-size:13px}#rivals i{left:50%;top:14px;font-size:15px}
-body.racing #rivals{order:0;flex-direction:row;justify-content:center;gap:8px}#rivals div{flex-direction:column;gap:2px;width:62px}#rivals p{text-align:center;width:100%;font-size:12px}#rivals span{font-size:14px}#rivals em{font-size:11px;min-height:14px}
-#rivals.beside{gap:18px}#rivals.beside div{flex-direction:row;gap:9px;width:auto}#rivals.beside p{text-align:left;width:auto;min-width:58px;font-size:15px}#rivals.beside span{font-size:20px}#rivals.beside em{font-size:12px}#rivals.beside i{left:calc(var(--m)/2);top:34%;font-size:17px}
-body.racing #stage{order:1}
+body.racing #side,body.racing #racebox{display:contents}#place{display:none}
+body.racing #app{grid-template:"round clock btns" auto "tally riv riv" auto "score riv riv" auto "mult riv riv" auto "stage stage stage" minmax(0,1fr)/minmax(0,1.15fr) auto minmax(0,1fr);gap:5px 10px;padding:8px 14px 20px}
+body.racing #app.crowd{grid-template:"round clock btns" auto "tally score mult" auto "riv riv riv" auto "stage stage stage" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
+#round{grid-area:round;font-size:20px;margin:0;align-self:center}#clock{grid-area:clock;font-size:34px;align-self:center}#racebox .row{grid-area:btns;justify-content:flex-end;flex-wrap:nowrap;gap:5px}#racebox button{min-height:36px;padding:0 8px;font-size:12px;white-space:nowrap}
+#tally,#tally.duel{grid-area:tally;margin:0;display:flex;gap:5px;align-self:center}#tally div,#tally.duel div{padding:2px 9px;gap:6px;font-size:15px}#tally b,#tally.duel b{font-size:22px}#tally i{display:none}#tally:not(.duel) div:not(.me){display:none}#tally em{width:auto}
+body.racing #sc{grid-area:score;align-self:center}body.racing #st{grid-area:mult;display:flex;align-items:center;gap:9px;flex-wrap:wrap;align-self:center}body.racing #dots{margin:0;gap:5px}body.racing #dots i{width:13px;height:13px;border-radius:4px}
+body.racing #score{font-size:38px}body.racing #mult{font-size:20px}.crowd #st{justify-content:flex-end}body.racing .crowd #score{font-size:32px}
+body.racing #rivals{grid-area:riv;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px}.crowd #rivals{justify-content:center!important}
+#rivals div{flex-direction:column;gap:3px;width:calc(var(--m) + 8px)}#rivals p{text-align:center;width:100%;font-size:13px}#rivals span{font-size:16px}#rivals em{font-size:11px;min-height:14px}#rivals i{left:50%;top:22%;font-size:16px}
+#rivals.beside div{flex-direction:row-reverse;gap:10px;width:auto}#rivals.beside p{text-align:right;width:auto;font-size:17px}#rivals.beside span{font-size:24px}#rivals.beside em{font-size:13px}#rivals.beside i{left:auto;right:calc(var(--m)/2);transform:translateX(50%);top:38%;font-size:21px}
+body.racing #stage{grid-area:stage}
+.card{padding:18px 16px}
 #look{top:auto;height:58%;width:100%;border-radius:20px 20px 0 0}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){
 #app{grid-template-columns:165px minmax(0,1fr);padding:8px 14px;gap:14px}
-body.racing #app{grid-template-columns:140px minmax(0,1fr) var(--col,120px);gap:10px}#clock{font-size:28px}#place,#tally,#round{margin:0 0 3px;font-size:13px}#racebox button{min-height:32px;padding:0 9px;font-size:13px}#rivals i{left:22px;font-size:14px}body.racing #rivals{gap:6px}#rivals.big b{font-size:13px}#rivals.big span{font-size:16px}#rivals div{gap:6px}#rivals p{font-size:12px}#rivals span{font-size:15px}#rivals em{display:none}.card{padding:14px;gap:8px}
+body.racing #app{grid-template-columns:140px minmax(0,1fr) var(--col,120px);gap:10px}#clock{font-size:28px}#place,#tally,#round{margin:0 0 3px;font-size:13px}#round{font-size:18px}#tally{gap:3px}#tally div,#tally.duel div{padding:1px 8px;gap:5px;font-size:14px}#tally b,#tally.duel b{font-size:19px}#tally i{display:none}#tally:not(.duel) div:not(.me){display:none}#tally em{width:auto}#racebox .row{flex-wrap:nowrap;gap:5px}#racebox button{min-height:32px;padding:0 7px;font-size:12px;white-space:nowrap}#rivals i{left:22px;font-size:14px}body.racing #rivals{gap:6px}#rivals.big b{font-size:13px}#rivals.big span{font-size:16px}#rivals div{gap:6px}#rivals p{font-size:12px}#rivals span{font-size:15px}#rivals em{display:none}.card{padding:14px;gap:8px}
 h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#over{padding:9px;gap:5px}#over h2{font-size:20px}#over p{font-size:13px}#btns button{padding:0 11px;min-height:38px}#home{order:9;width:auto;text-align:left}#look{top:0;height:auto;width:min(360px,60%);border-radius:0}}
 @media(pointer:coarse){#keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -123,8 +146,8 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
   <div id="side">
     <a id="home" href="../">&larr; Who's Bored?</a>
     <h1>Blast Blocks</h1>
-    <div><div id="score">0</div><div class="lab">Best <span id="best">0</span></div></div>
-    <div><div id="mult">No streak</div><div id="dots" title="Moves left to keep the streak"><i></i><i></i><i></i></div></div>
+    <div id="sc"><div id="score">0</div><div class="lab">Best <span id="best">0</span></div></div>
+    <div id="st"><div id="mult">No streak</div><div id="dots" title="Moves left to keep the streak"><i></i><i></i><i></i></div></div>
     <div class="row" id="btns"><button id="lookb" class="go">Change look</button><button id="friends">Race friends</button><button id="new">New game</button><button id="snd">Sound on</button></div>
     <div id="racebox"><div id="round"></div><div id="tally"></div><div id="clock"></div><div id="place"></div><div class="row"><button id="quit">Leave</button><button id="endm" hidden>End match</button></div></div>
     <div id="over" role="status"><h2 id="oh"></h2><p id="op"></p><div class="row"><button class="go" id="again">Play again</button><button id="how">Show how it fit</button></div></div>
@@ -144,6 +167,7 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
   <div id="stage"><canvas id="cv"></canvas><div id="note" role="status"></div></div>
   <div id="rivals"></div>
 </div>
+<div id="turn"><div><svg viewBox="0 0 60 60" width="64" aria-hidden="true"><rect x="19" y="6" width="22" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M27 41h6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h2>Turn your phone upright</h2></div></div>
 <div id="veil" hidden>
   <div class="card" id="fmenu" hidden>
     <h2>Race friends</h2>
@@ -167,7 +191,7 @@ h1,#keys{display:none}#score{font-size:32px}#mult{font-size:22px}#side{gap:6px}#
     <button id="lleave">Leave</button>
   </div>
   <div class="card" id="results" hidden>
-    <h2 id="rh"></h2><p id="rn"></p><table id="rt"></table><table id="rm"></table><table id="rs"></table>
+    <h2 id="rh"></h2><p id="rn"></p><div id="sum"></div><p id="rs"></p>
     <button class="go" id="ragain">Play again (Enter)</button><p id="rw">Waiting for the host...</p>
     <div class="row"><button id="rlob">Lobby</button><button id="rleave">Leave</button></div>
   </div>
@@ -670,6 +694,6 @@ hud();new ResizeObserver(layout).observe($('stage'));layout()
 if(store.get('pic'))setPic(store.get('pic'))
 document.fonts?.ready.then(ask)
 </script>
-<script src="race.js?4"></script>
+<script src="race.js?6"></script>
 </body>
 </html>
