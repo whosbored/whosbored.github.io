@@ -10,9 +10,9 @@ import{drawMap,roomOpen}from'./map.js'
 import * as pack from'./pack.js'
 const $=i=>document.getElementById(i),H=3.2,cl=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,rnd=Math.random
 const mem=(()=>{try{return JSON.parse(localStorage.tahtelard||localStorage.lasttrain||'{}')}catch{return{}}})(),save=()=>{try{localStorage.tahtelard=JSON.stringify(mem)}catch{}}
-const opt=Object.assign({q:2,sens:1,asens:1,hold:1,dot:0,back:1,cheat:0,lh:0,ch:1,glow:1,help:1,nuke:3,ann:3,fov:80,bright:1.15,vol:.8},mem.opt)
+const opt=Object.assign({q:2,sens:1,asens:1,hold:1,dot:0,back:1,cheat:0,lh:0,ch:1,glow:1,help:1,nuke:3,ann:3,fov:80,bright:1.6,vol:.8},mem.opt)
 // new defaults, once, for people with old saved settings
-if((mem.dv||0)<6){opt.lh=0;opt.ch=1;mem.dv=6}
+if((mem.dv||0)<6){opt.lh=0;opt.ch=1}if((mem.dv||0)<7){if(opt.bright===1.15)opt.bright=1.6;mem.dv=7}
 let core,mode='load',M,scene,cam,r,post,mobs,fx,hands,snd=new Sound,L={},W={},last=0,acc=0,shake=0,look=[0,0],flick=1,powK=0,deadT=0,scale=1,fpsA=60,fpsT=0,slowT=0,hurtK=0,flash=0,menuT=0,roll=0,dip=0,stepD=0,torch=true,trainS=null,beam,time=0,free=false
 const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
