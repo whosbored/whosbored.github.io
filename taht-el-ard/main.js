@@ -1,7 +1,7 @@
 import * as T from 'three'
 import{GLTFLoader}from'./lib/GLTFLoader.js'
 import{make,GUNS,PERKS,DROPS,TRAIN,HEAT,ROLES,BLAST,BOSS,DOORS,GATE,SPK,REST,ROMAN}from'./core.js'
-import{U,load,tex,mat,em,emAll,allEm,Post,Mirror,patch}from'./look.js'
+import{U,load,tex,mat,em,emAll,allEm,Post,patch}from'./look.js'
 import{Mobs,uEye}from'./mobs.js'
 import{Fx}from'./fx.js'
 import{Hands}from'./hands.js'
@@ -13,7 +13,7 @@ const mem=(()=>{try{return JSON.parse(localStorage.tahtelard||localStorage.lastt
 const opt=Object.assign({q:2,sens:1,asens:1,hold:1,dot:0,back:1,cheat:0,lh:0,ch:1,glow:1,help:1,nuke:3,ann:3,fov:80,bright:1.15,vol:.8},mem.opt)
 // new defaults, once, for people with old saved settings
 if((mem.dv||0)<6){opt.lh=0;opt.ch=1;mem.dv=6}
-let core,mode='load',M,scene,cam,r,post,mirror,mobs,fx,hands,snd=new Sound,L={},W={},last=0,acc=0,shake=0,look=[0,0],flick=1,powK=0,deadT=0,scale=1,fpsA=60,fpsT=0,slowT=0,hurtK=0,flash=0,menuT=0,roll=0,dip=0,stepD=0,torch=true,trainS=null,beam,time=0,free=false
+let core,mode='load',M,scene,cam,r,post,mobs,fx,hands,snd=new Sound,L={},W={},last=0,acc=0,shake=0,look=[0,0],flick=1,powK=0,deadT=0,scale=1,fpsA=60,fpsT=0,slowT=0,hurtK=0,flash=0,menuT=0,roll=0,dip=0,stepD=0,torch=true,trainS=null,beam,time=0,free=false
 const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
 async function boot(){
@@ -22,12 +22,13 @@ async function boot(){
   const kinds=['suit','worker','nurse','elder','woman','guard','brute']
   const[,st,props,guns,arms,arms2,zg,zt]=await Promise.all([load(tl,()=>{}),glb('station'),glb('props'),glb('guns'),glb('arms'),glb('arms2'),Promise.all(kinds.map(glb)),Promise.all(kinds.map(tx))])
   $('lt').textContent='Turning the lights off...';await new Promise(q=>setTimeout(q,30))
+  gpu()
   scene=new T.Scene;scene.fog=new T.FogExp2('#04060a',.026);scene.background=new T.Color('#020304');cam=new T.PerspectiveCamera(80,1,.05,130)
   st.scene.traverse(o=>{if(o.isMesh){let u=0;for(let q=o;q;q=q.parent)if(q.name.startsWith('fu'))u=1;o.material=mat(o.material.name,u?'d':'s');const e=o.material.userData.em;o.castShadow=!e&&!o.material.transparent;o.receiveShadow=!e;o.matrixAutoUpdate=false}});vault(st.scene);scene.add(st.scene);W.st=st.scene
   W.p=n=>{const o=props.scene.getObjectByName(n).clone(true);o.position.set(0,0,0);o.traverse(q=>{if(q.isMesh){q.material=mat(q.material.name,'d');const e=q.material.userData.em;q.castShadow=!e&&!q.material.transparent;q.receiveShadow=!e}});return o}
   W.g=id=>{const o=guns.scene.getObjectByName(id).clone(true);o.position.set(0,0,0);o.traverse(q=>{if(q.isMesh)q.material=mat(q.material.name,'d')});return o}
   lights();mobs=new Mobs(scene);kinds.forEach((k,i)=>mobs.add(k,zg[i],zt[i]));fx=new Fx(scene);hands=new Hands(guns.scene,arms.scene,props.scene,arms2.scene)
-  post=new Post(r);mirror=new Mirror;furnish();env();icons();ui();resize();addEventListener('resize',resize)
+  post=new Post(r);furnish();env();icons();ui();resize();addEventListener('resize',resize)
   core=make(M,rnd()*1e9|0);menuScene();mode='menu';$('load').hidden=true;$('menu').hidden=false;$('lt').textContent='The station is open'
   warm();last=performance.now();requestAnimationFrame(loop);window.G={get core(){return core},get trainOn(){return!!trainS},snd,opt,cam,scene,start,frame,get mode(){return mode},mobs,fx,hands,U,L,W,r,post,resize,set free(v){free=v},get stats(){return{fps:fpsA,calls:r.info.render.calls,tris:r.info.render.triangles,scale}}}}
 // the arch over the tracks was built inside out, so its faces get flipped and lit by the probes instead
@@ -83,7 +84,7 @@ function furnish(){
   W.drops={};const ic={max:'▮▮▮',insta:'☠',double:'x2',nuke:'✹'};for(const k in DROPS){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#0c2a14';g.beginPath();g.arc(64,64,58,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#8dffa6';g.stroke();g.fillStyle='#d9ffe0';g.font='900 58px Cairo,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic[k],64,68);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;W.drops[k]=m}
   W.dl=new Map;W.nl=new Map}
 function env(){ // reflections come from the station itself
-  light(1,1);const c=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType}),q=new T.CubeCamera(.1,80,c);q.position.set(-3,1.7,5.4);const f=scene.fog;L.torch.visible=false;q.update(r,scene);L.torch.visible=true;scene.fog=f;const p=new T.PMREMGenerator(r);const e=p.fromCubemap(c.texture).texture;scene.environment=e;scene.environmentIntensity=1;hands.scene.environment=e;c.dispose()}
+  light(1,1);const c=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType}),q=new T.CubeCamera(.1,80,c);q.position.set(-3,1.7,5.4);const f=scene.fog;L.torch.visible=false;q.update(r,scene);L.torch.visible=true;scene.fog=f;const p=new T.PMREMGenerator(r);const e=p.fromCubemap(c.texture).texture;scene.environment=W.env=e;scene.environmentIntensity=1;hands.scene.environment=W.env=e;c.dispose()}
 const icon={};function icons(){const s=new T.Scene;s.environment=scene.environment;const l=new T.DirectionalLight('#fff',3);l.position.set(1,2,2);s.add(l,new T.AmbientLight('#fff',2.4));const c=new T.PerspectiveCamera(26,1,.01,5),n=128,rt=new T.WebGLRenderTarget(n,n,{colorSpace:T.LinearSRGBColorSpace}),b=new Uint8Array(n*n*4),save=U.uHere.value.clone()
   for(const k in W.drink){const o=W.drink[k].clone(true);o.position.set(0,0,0);o.scale.setScalar(1);s.add(o);const bb=new T.Box3().setFromObject(o),m=bb.getCenter(new T.Vector3),h=bb.max.y-bb.min.y;c.position.set(m.x,m.y+h*.55,m.z+Math.max(h,.16)*2.5);c.lookAt(m);r.setRenderTarget(rt);r.setClearColor(0,0);r.clear();r.render(s,c);r.readRenderTargetPixels(rt,0,0,n,n,b);r.setRenderTarget(null);s.remove(o);const v=document.createElement('canvas');v.width=v.height=n;const g=v.getContext('2d'),d=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,j=((n-1-y)*n+x)*4;for(let e=0;e<3;e++)d.data[i+e]=255*Math.pow(b[j+e]/255,1/2.2);d.data[i+3]=b[j+3]}g.putImageData(d,0,0);icon[k]=v.toDataURL()}rt.dispose()}
 // baked light groups: 0 red emergency, 1 main tubes, 2 the ones that still work, 3 kiosk, 4 workshop, 5 moonlight
@@ -92,7 +93,10 @@ const SM={smark:[1,1,.93,.8,3],sred:[1,.07,.04,2.4,7],sgreen:[.35,1,.28,.9,3.2],
 const TUBE=[.84,1,.90];function light(p,f,d=1){const g=U.uG.value,s=(i,c,k)=>g[i].set(c[0]*k*d,c[1]*k*d,c[2]*k*d),B=7.5
   s(0,[1,.20,.05],B*lerp(.72,.26,p));s(1,TUBE,B*p*1.0);s(2,TUBE,B*1.25*f);s(3,[1,.72,.38],B*1.2*p);s(4,[1,.60,.26],B*lerp(.75,1.2,p));s(5,[.40,.58,1],B*1.15)
   const e=(n,c,k)=>{const m=em(n);if(m)m.color.setRGB(c[0]*k,c[1]*k,c[2]*k)};e('fl',TUBE,p>.02?5.5*p*d:.03);e('fk',TUBE,.05+6*f*d);e('em',[1,.22,.05],lerp(7,3,p)*d);e('neon',[1,1,1],p*3.2+.03);e('punch',[1,1,1],p*2.6+.05);e('led',[1,1,1],2.6);e('train',[1,.95,.82],2.4);e('head',[1,.93,.75],14);e('box',[1,.66,.22],3.4);e('gun',[.35,.85,1],4+Math.sin(time*7)*1.6);e('sight',[.45,1,.5],1.9);for(const n in SM){const s=SM[n],k=s[opt.dot?4:3];for(const m of emAll(n))m.color.setRGB(s[0]*k,s[1]*k,s[2]*k)}for(const g of['sight','gun'])for(const q of emAll(g)){q.color.copy(em(g).color);if(g==='sight')q.visible=!!opt.dot};e('bulb',[1,.78,.42],9)}
-function resize(){const w=innerWidth,h=innerHeight,q=opt.q,dp=Math.min(devicePixelRatio||1,[.75,1,1.5][q])*scale;r.setPixelRatio(1);const a=Math.max(320,w*dp|0),b=Math.max(180,h*dp|0);r.setSize(a,b,false);post.size(a,b,[0,2,4][q],q>0);post.fin.uniforms.grain.value=.028;if(q)mirror.size([0,a*.4,a*.6][q]|0,[0,b*.4,b*.6][q]|0);else U.uRon.value=0
+// laptops with two graphics chips often hand the browser the weak one
+function gpu(){const g=r.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),s=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');const n=W.gpu=(s.match(/^ANGLE \([^,]*, (.*?)(?: \(0x| Direct3D|, |\)$)/)?.[1]||s).replace(/\((R|TM)\)/g,'').replace(/ Laptop GPU/,'').slice(0,48);$('gpu').textContent=n||'Hidden by the browser'
+  const soft=/swiftshader|basic render|llvmpipe/i.test(s),weak=/intel.*(hd|iris|\) graphics)|radeon(\(tm\))?( vega \d+| \d+m)? graphics/i.test(s);if(soft||weak){$('gwarn').hidden=false;$('gwarn').textContent=soft?'Your browser is not using a graphics card, so this will be very slow. Turn on hardware acceleration in the browser settings, then restart it.':`The browser is using ${n}. If this laptop also has a stronger card: Windows Settings, System, Display, Graphics, add your browser, pick High performance, then restart the browser.`}}
+function resize(){const w=innerWidth,h=innerHeight,q=opt.q,dp=Math.min(devicePixelRatio||1,[.75,1,1.5][q])*scale;r.setPixelRatio(1);const a=Math.max(320,w*dp|0),b=Math.max(180,h*dp|0);r.setSize(a,b,false);post.size(a,b,[0,2,2][q],q>0);post.fin.uniforms.grain.value=.028;scene.environment=q?W.env:null;L.box.visible=L.head.visible=q>0
   cam.aspect=hands.cam.aspect=w/h;cam.updateProjectionMatrix();hands.cam.updateProjectionMatrix();fx.m.uniforms.h.value=b/(2*Math.tan(cam.fov*Math.PI/360));L.torch.castShadow=q>0;L.torch.shadow.mapSize.setScalar([512,768,1536][q]);if(L.torch.shadow.map){L.torch.shadow.map.dispose();L.torch.shadow.map=null}}
 // draw everything once behind the loading screen so nothing hitches mid fight
 function warm(){const h=[];fx.put(fx.blood,[0,-9,0],[0,1,0],.1);fx.put(fx.holes,[0,-9,0],[0,1,0],.1);for(const q of[scene,hands.scene])q.traverse(o=>{if(!o.visible){o.visible=true;h.push(o)}if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;h.push([o])}});cam.position.set(-20,1.6,6);cam.rotation.set(0,-1.57,0,'YXZ');cam.updateMatrixWorld();r.setRenderTarget(post.main);r.render(scene,cam);r.render(hands.scene,hands.cam);post.end();for(const o of h)if(Array.isArray(o))o[0].frustumCulled=true;else o.visible=false;fx.clear()}
@@ -326,14 +330,14 @@ function frame(dt){mapUI();if(!$('map').hidden)dt*=.35;time+=dt;U.uT.value=time;
   if(mode==='play'){hands.update(dt,P,GUNS,core.gun(),look,time);hud(dt);if(hmT>0&&(hmT-=dt)<=0)$('hm').style.opacity=0}look[0]=look[1]=0
   const sg=mode==='play'&&P.down<=0&&!W.pose&&GUNS[core.gun()?.id]?.scope,sk=sg?cl((hands.a-.35)/.4,0,1):0;hands.lens.uniforms.on.value=sk;W.sk=sk
   hurtK*=Math.exp(-dt*2.6);flash*=Math.exp(-dt*3.4);const u=post.fin.uniforms;u.time.value=time%10;u.hurt.value=mode==='play'||mode==='over'?hurtK:0;u.low.value=mode==='over'?.8:mode==='play'?cl(1-P.hp/(P.max*.5),0,1)*.75:0;u.flash.value=flash;u.bright.value=opt.bright
-  r.info.reset();if(opt.q>0)mirror.draw(r,scene,cam,cam.position.y>4.2?H:0,[fx.pts,fx.blood,fx.holes,beam])
+  r.info.reset();
   r.setRenderTarget(post.main);r.render(scene,cam);if(sk>0)zoomIn(sg,sk);if(mode==='play'&&P.down<=0&&!W.pose){r.autoClear=false;r.clearDepth();r.render(hands.scene,hands.cam);r.autoClear=true}post.end()}
 // draws the station again, zoomed in, for the lens. everything outside it goes blurry
-function zoomIn(fov,k){const P=core.P,n=[384,560,800][opt.q],hot=P.heat&&P.heatOn;if(!W.sr||W.sr.width!==n){W.sr?.dispose();W.sr=new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType,samples:[0,2,4][opt.q],colorSpace:T.LinearSRGBColorSpace});W.sc=W.sc||new T.PerspectiveCamera(fov,1,.05,130);hands.lens.uniforms.t.value=W.sr.texture}
-  const c=W.sc,h=fx.m.uniforms.h,h0=h.value,ro=U.uRon.value,sa=r.shadowMap.autoUpdate;c.fov=fov;c.position.copy(cam.position);c.quaternion.copy(cam.quaternion);c.updateProjectionMatrix();c.updateMatrixWorld();h.value=n/(2*Math.tan(fov*Math.PI/360));U.uRon.value=0;r.shadowMap.autoUpdate=false;hands.lens.uniforms.heat.value=hot?1:0;const cold=[];if(hot){U.uHeat.value=1;for(const[,m]of mobs.live)if(m.dead>1.4){m.r.visible=false;cold.push(m.r)}}
-  r.setRenderTarget(W.sr);r.clear();r.render(scene,c);U.uHeat.value=0;for(const o of cold)o.visible=true;h.value=h0;U.uRon.value=ro;r.shadowMap.autoUpdate=sa;post.soft(k*.94);r.setRenderTarget(post.main)}
+function zoomIn(fov,k){const P=core.P,n=[384,560,800][opt.q],hot=P.heat&&P.heatOn;if(!W.sr||W.sr.width!==n){W.sr?.dispose();W.sr=new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType,samples:[0,2,2][opt.q],colorSpace:T.LinearSRGBColorSpace});W.sc=W.sc||new T.PerspectiveCamera(fov,1,.05,130);hands.lens.uniforms.t.value=W.sr.texture}
+  const c=W.sc,h=fx.m.uniforms.h,h0=h.value,sa=r.shadowMap.autoUpdate;c.fov=fov;c.position.copy(cam.position);c.quaternion.copy(cam.quaternion);c.updateProjectionMatrix();c.updateMatrixWorld();h.value=n/(2*Math.tan(fov*Math.PI/360));r.shadowMap.autoUpdate=false;hands.lens.uniforms.heat.value=hot?1:0;const cold=[];if(hot){U.uHeat.value=1;for(const[,m]of mobs.live)if(m.dead>1.4){m.r.visible=false;cold.push(m.r)}}
+  r.setRenderTarget(W.sr);r.clear();r.render(scene,c);U.uHeat.value=0;for(const o of cold)o.visible=true;h.value=h0;r.shadowMap.autoUpdate=sa;post.soft(k*.94);r.setRenderTarget(post.main)}
 function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.1,(t-last)/1000));last=t;if(window.HOLD)return;frame(dt)
-  if(dt>0){fpsA+=(1/dt-fpsA)*.05;if((fpsT-=dt)<0){fpsT=.5;put('fps',`${Math.round(fpsA)} fps`);if(mode==='play'){slowT=fpsA<48?slowT+.5:Math.max(0,slowT-.25);if(slowT>=3&&scale>.55){scale=Math.max(.55,scale-.12);slowT=0;resize();frame(0)}}}}}
+  if(dt>0){fpsA+=(1/dt-fpsA)*.05;if((fpsT-=dt)<0){fpsT=.5;put('fps',`${Math.round(fpsA)} fps${fpsA<45&&W.gpu?', '+W.gpu:''}`);if(mode==='play'){slowT=fpsA<48?slowT+.5:Math.max(0,slowT-.25);if(slowT>=(fpsA<30?1.5:3)&&scale>(opt.q?.55:.45)){scale=Math.max(opt.q?.55:.45,scale-(fpsA<30?.2:.12));slowT=0;resize();frame(0)}}}}}
 const go=()=>{if(!mem.intro)intro();return boot().catch(e=>{console.error(e);$('lt').textContent=/webgl/i.test(e.message)?'This browser could not start 3D graphics. Try Chrome, Edge or Brave on a computer.':'Could not load: '+e.message})}
 $('home').hidden=!location.pathname.includes('/taht-el-ard/')
 // no touch controls, so dont make phones download it all

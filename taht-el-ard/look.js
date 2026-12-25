@@ -2,7 +2,7 @@
 import * as T from 'three'
 import{url,json}from'./pack.js'
 const PI=Math.PI
-export const U={uG:{value:Array.from({length:6},()=>new T.Vector3)},uLa:{value:null},uLb:{value:null},uPa:{value:null},uPb:{value:null},uM:{value:new Float32Array(6).fill(1)},uPM:{value:new Float32Array(6).fill(1)},uT:{value:0},uRe:{value:null},uRM:{value:new T.Matrix4},uRH:{value:0},uRon:{value:0},uHere:{value:new T.Vector3},uGl:{value:1},uHeat:{value:0}}
+export const U={uG:{value:Array.from({length:6},()=>new T.Vector3)},uLa:{value:null},uLb:{value:null},uPa:{value:null},uPb:{value:null},uM:{value:new Float32Array(6).fill(1)},uPM:{value:new Float32Array(6).fill(1)},uT:{value:0},uHere:{value:new T.Vector3},uGl:{value:1},uHeat:{value:0}}
 const col={yellow:'#d29a1c',white:'#d9d6cc',red:'#9c2018',green:'#3f5a3a',cream:'#d6c9a4',cane:'#93a04a',grey:'#7b7f7d',blue:'#24479a',teal:'#3d7a74',mint:'#4f9a4f'}
 const A={}
 export function load(tl,onDone){
@@ -16,7 +16,7 @@ export function load(tl,onDone){
   jobs.push(Promise.resolve(json('t/lm.json')).then(j=>{U.uM.value=new Float32Array(j.lm);U.uPM.value=new Float32Array(j.pr);onDone('lm')}))
   return Promise.all(jobs)}
 export const tex=A
-const HEAD=`uniform vec3 uG[6];uniform sampler2D uLa,uLb,uPa,uPb;uniform float uM[6],uPM[6],uT,uRon,uRH,uGl,uHeat;uniform mat4 uRM;uniform sampler2D uRe;varying vec3 vW;varying vec2 vLm;
+const HEAD=`uniform vec3 uG[6];uniform sampler2D uLa,uLb,uPa,uPb;uniform float uM[6],uPM[6],uT,uGl,uHeat;varying vec3 vW;varying vec2 vLm;
 vec3 mixG(vec3 a,vec3 b,float m[6]){a*=a;b*=b;return uG[0]*a.r*m[0]+uG[1]*a.g*m[1]+uG[2]*a.b*m[2]+uG[3]*b.r*m[3]+uG[4]*b.g*m[4]+uG[5]*b.b*m[5];}
 `
 const sub=(s,a,b)=>{if(!s.includes(a))throw new Error('shader changed: '+a);return s.replace(a,b)}
@@ -31,7 +31,7 @@ export function patch(m,kind,o={}){
     vW=(modelMatrix*wq).xyz;vLm=${kind==='s'?'uv1':'vec2(0.)'};${o.eye?'vEye=color.r;':''}`)
     let f=HEAD+(o.eye?'varying float vEye;uniform vec3 uEye;':'')+(kind==='v'?'uniform vec3 uHere;':'')+'\n'+s.fragmentShader
     if(o.packed){f=f.replace('#include <normal_fragment_maps>',sub(T.ShaderChunk.normal_fragment_maps,'.xyz * 2.0 - 1.0;','.xyz * 2.0 - 1.0;mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));'));f=f.replace('#include <roughnessmap_fragment>',sub(T.ShaderChunk.roughnessmap_fragment,'texelRoughness.g','texelRoughness.b'))}
-    if(kind==='s'&&!o.wet&&o.packed)f=sub(f,'#include <lights_physical_fragment>','roughnessFactor=max(roughnessFactor,.34);\n#include <lights_physical_fragment>')
+    if(kind==='s'&&o.packed)f=sub(f,'#include <lights_physical_fragment>','roughnessFactor=max(roughnessFactor,'+(o.dry?'.62':'.34')+');\n#include <lights_physical_fragment>')
     if(o.macro)f=sub(f,'#include <color_fragment>','#include <color_fragment>\nfloat mac=texture2D(map,vMapUv*.173+.31).g;diffuseColor.rgb*=mix(.62,1.25,smoothstep(.0,.42,mac));')
     if(o.paint)f=sub(f,'#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nvec3 mp=texture2D(map,vMapUv).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,min(mp*1.5,vec3(.115,.055,.028)),smoothstep(.015,.05,mp.r-mp.b));\n#endif')
     if(o.eye)f=sub(f,'#include <emissivemap_fragment>','float red=smoothstep(.02,.09,diffuseColor.r-diffuseColor.g*2.2);roughnessFactor=mix(.88,.36,red);float gl=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(vec3(gl)*vec3(1.02,1.,.92),diffuseColor.rgb,mix(.58,.95,red))*mix(.66,.46,red);totalEmissiveRadiance+=uEye*vEye;')
@@ -42,18 +42,16 @@ export function patch(m,kind,o={}){
     #if defined(RE_IndirectSpecular)&&defined(USE_ENVMAP)
     radiance*=min(dot(gi,vec3(.4))*${kind==='v'?'2.6+.10':'2.2+.02'},1.3);
     #endif`)
-    if(o.wet)f=sub(f,'#include <opaque_fragment>',`if(uRon>0.&&abs(vW.y-uRH)<.25){vec4 rp=uRM*vec4(vW,1.);vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 ru=rp.xy/rp.w+wn.xz*.035;float nv=max(dot(normal,normalize(vViewPosition)),0.);
-      vec3 rc=textureLod(uRe,ru,roughnessFactor*8.5).rgb;outgoingLight+=min(rc,vec3(4.))*(.04+.5*pow(1.-nv,4.))*pow(max(0.,1.-roughnessFactor),1.4)*uRon;}\n#include <opaque_fragment>`)
     if(o.eye)f=sub(f,'#include <opaque_fragment>','if(uHeat>.5)outgoingLight=vec3(40.,40.*max(0.,dot(normal,normalize(vViewPosition))),0.);\n#include <opaque_fragment>')
     if(o.eye)s.uniforms.uEye=o.uEye
-    s.fragmentShader=f};m.customProgramCacheKey=()=>kind+JSON.stringify([o.packed,o.macro,o.wet,!!o.eye,o.key,o.paint]);return m}
+    s.fragmentShader=f};m.customProgramCacheKey=()=>kind+JSON.stringify([o.packed,o.macro,o.dry,!!o.eye,o.key,o.paint]);return m}
 const cache={}
 export function mat(name,kind='s'){
   name=name.replace(/\.\d+$/,'');if(name==='em_lens')name='glass_d';const k=name+kind;if(cache[k])return cache[k];const[n,v]=name.split('_')
   const std=(t,o={},p={})=>patch(new T.MeshStandardMaterial({normalScale:new T.Vector2(1,-1),map:A[t]||null,normalMap:A[t+'_n']||null,roughnessMap:A[t+'_n']||null,...o}),kind,{packed:kind!=='v'&&!!A[t+'_n'],...p})
   let m
   if(n==='gunx'){const o=A['g_'+v+'_o'];m=patch(new T.MeshStandardMaterial({map:A['g_'+v],roughnessMap:o,metalnessMap:o,aoMap:o,roughness:1,metalness:1}),kind)}
-  else if(n==='floor')m=std('floor',{},{macro:1,wet:1});else if(n==='tile'||n==='band')m=std(n,{roughness:1.25},{macro:n==='tile'});else if(n==='conc'||n==='ceil')m=std(n,{},{macro:1})
+  else if(n==='floor')m=std('floor',{},{macro:1,dry:1});else if(n==='tile'||n==='band')m=std(n,{roughness:1.25},{macro:n==='tile'});else if(n==='conc'||n==='ceil')m=std(n,{},{macro:1})
   else if(n==='ballast'||n==='rust'||n==='plank')m=std(n,n==='rust'?{metalness:.3}:n==='plank'?{normalScale:new T.Vector2(.45,-.45)}:{})
   else if(n==='stock')m=std('stock',{roughness:.62,color:'#e8c9a8'});else if(n==='gun')m=std('gun',{metalness:.8,color:'#d5dae4',roughness:.85,normalScale:new T.Vector2(.22,-.22)})
   else if(n==='steel')m=std('steel',{normalScale:new T.Vector2(.22,-.22),metalness:v==='rail'?.95:.6,color:v==='rail'?'#e8e8e6':'#b9bbb8',roughness:v==='rail'?.65:1});else if(n==='brass'||n==='copper')m=patch(new T.MeshStandardMaterial({metalness:.9,color:n==='brass'?'#a87c2c':'#94502c',roughness:.5,envMapIntensity:.55}),kind)
@@ -102,15 +100,3 @@ export class Post{
   end(){const r=this.r,ac=r.autoClear;r.autoClear=false;if(this.bloom){let src=this.main;this.lv.forEach((l,i)=>{this.down.uniforms.t.value=src.texture;this.down.uniforms.p.value.set(.5/l.width,.5/l.height);this.down.uniforms.k.value=i?0:1;this.pass(this.down,l);src=l})
       for(let i=this.lv.length-1;i>0;i--){const a=this.lv[i],b=this.lv[i-1];this.up.uniforms.t.value=a.texture;this.up.uniforms.p.value.set(.5/a.width,.5/a.height);this.pass(this.up,b)}}
     this.fin.uniforms.t.value=this.main.texture;this.fin.uniforms.b.value=this.bloom?this.lv[0].texture:null;this.fin.uniforms.bl.value=this.bloom?.38:0;this.pass(this.fin,null);r.autoClear=ac}}
-// ---- mirror for the wet floors
-export class Mirror{
-  constructor(){this.cam=new T.PerspectiveCamera;this.rt=null;this.pl=new T.Plane(new T.Vector3(0,1,0),0);this.no=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);this.no.needsUpdate=true}
-  size(w,h){this.rt?.dispose();this.rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});U.uRe.value=this.rt.texture}
-  draw(r,scene,cam,h,hide){const v=this.cam;if(cam.position.y<h+.05){U.uRon.value=0;return}
-    const p=cam.position,d=new T.Vector3;cam.getWorldDirection(d);const up=new T.Vector3(0,1,0).applyQuaternion(cam.quaternion)
-    v.position.set(p.x,2*h-p.y,p.z);v.up.set(up.x,-up.y,up.z);v.lookAt(p.x+d.x,2*h-(p.y+d.y),p.z+d.z);v.projectionMatrix.copy(cam.projectionMatrix);v.projectionMatrixInverse.copy(cam.projectionMatrixInverse);v.far=cam.far;v.updateMatrixWorld();v.matrixWorldInverse.copy(v.matrixWorld).invert()
-    U.uRM.value.set(-.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse)
-    U.uRH.value=h;U.uRon.value=0;U.uRe.value=this.no
-    // cut away everything under the floor by bending the near plane
-    const pl=this.pl.set(new T.Vector3(0,1,0),-h-.004).clone().applyMatrix4(v.matrixWorldInverse),c=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),e=v.projectionMatrix.elements,q=new T.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]);c.multiplyScalar(2/c.dot(q));e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w
-    const vis=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);const sa=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;r.setRenderTarget(this.rt);r.clear();r.render(scene,v);r.setRenderTarget(null);r.shadowMap.autoUpdate=sa;hide.forEach((o,i)=>o.visible=vis[i]);U.uRe.value=this.rt.texture;U.uRon.value=1}}

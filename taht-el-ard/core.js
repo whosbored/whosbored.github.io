@@ -31,6 +31,7 @@ export const NUKE=3,REST=25,SELF={d:20,r:3},FLOOR=60
 const LEN={helwan:.12,magnum:.18,portsaid:.36,sarookh:.39,abdeen:.43,rashid:.47,thirdrail:.48,misr:.49,pump:.5,aswan:.58,hakim:.59,karnak:.62,saqr:.7}
 // stand, crouch, prone: eye height, speed, how much the gun jumps
 export const STANCE=[[1.64,1,1],[1.02,.52,.72],[.38,.20,.45]]
+export const THROW=.66,LET=.24
 export const PLANK=[1.05,.085]
 export const HEAT=3000
 export const PERKS={
@@ -70,7 +71,7 @@ export function make(M,seed=1){
   const S={t:0,round:0,wait:4,left:0,kills:0,heads:0,trainKills:0,zs:[],ev:[],rk:[],over:false,power:false,zones:{start:true},doors:{},drops:[],nades:[],insta:0,double:0,
     win:M.windows.map(()=>({n:5})),box:{at:0,st:'closed',t:0,uses:0,gun:null},bossQ:[],bossLeft:0,trap:{on:0,cd:0},train:{ph:'idle',t:38,dir:1,x:-999,v:0,want:null,stop:null},punch:{st:'idle',t:0,gun:null},id:0,dropN:0,sinceDrop:0,revives:0,met:{},stolen:0,pops:[],pools:[],floor:[],spk:null,nk:null,nukeR:-9,nukeGap:NUKE,inspR:-9}
   const E=(k,o={})=>{S.ev.push({k,...o})}
-  const P=S.p={x:M.start[0],y:0,z:M.start[1],vy:0,yaw:0,pitch:0,hp:100,max:100,hurt:9,pts:500,total:500,perks:{},guns:[],cur:0,cool:0,rel:0,sw:0,knife:0,nades:2,nadeT:0,spk:0,spkT:0,ground:true,stam:1,sprint:false,ads:0,bob:0,down:0,use:0,boardT:0,boardPts:0,bloom:0,eye:EYE,st:0,lean:0,lx:0,kt:0,kp:0,kyt:0,ky:0,vx:0,vz:0,
+  const P=S.p={x:M.start[0],y:0,z:M.start[1],vy:0,yaw:0,pitch:0,hp:100,max:100,hurt:9,pts:500,total:500,perks:{},guns:[],cur:0,cool:0,rel:0,sw:0,knife:0,nades:2,nadeT:0,thr:0,thk:0,spk:0,spkT:0,ground:true,stam:1,sprint:false,ads:0,bob:0,down:0,use:0,boardT:0,boardPts:0,bloom:0,eye:EYE,st:0,lean:0,lx:0,kt:0,kp:0,kyt:0,ky:0,vx:0,vz:0,
     in:{mx:0,mz:0,sprint:0,jump:0,fire:0,ads:0,use:0,reload:0,knife:0,nade:0,swap:0}}
   const newGun=(id,up=0)=>{const g={id,up};g.mag=mag(g);g.res=res(g);return g}
   const mag=g=>Math.round(GUNS[g.id].mag*(g.up?1.5:1)),res=g=>Math.round(GUNS[g.id].res*(g.up?1.35:1))
@@ -111,6 +112,11 @@ export function make(M,seed=1){
       if(f===null&&t>1&&!n&&0){best=t;break}}
     return{t:best,n}}
   const see=(ax,ay,az,bx,by,bz,walk)=>{const d=hyp(bx-ax,by-ay,bz-az)||1;return ray(ax,ay,az,(bx-ax)/d,(by-ay)/d,(bz-az)/d,d,walk).t>=d-.05}
+  // arm goes back, then lets go. the throw lands where you look, if its close enough to reach
+  function wind(k){P.thr=THROW;P.thk=k;if(P.rel&&!GUNS[gun()?.id]?.shell)P.rel=0}
+  function lob(v){const e=eye(),c=Math.cos(P.pitch),dx=-Math.sin(P.yaw)*c,dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*c;const t=ray(...e,dx,dy,dz,40).t
+    const s=Math.min(.4,t*.5),x=e[0]+dx*s,y=e[1]+dy*s,z=e[2]+dz*s,h=Math.max(.05,(t-s)*c),d=dy*(t-s),a=11*h*h/(2*v*v),q=h*h-4*a*(a+d),up=P.pitch+.35,w=q>0?Math.min(up,Math.atan((h-Math.sqrt(q))/(2*a))):up,o=Math.cos(w)*v
+    return{x,y,z,vx:-Math.sin(P.yaw)*o,vy:Math.sin(w)*v,vz:-Math.cos(P.yaw)*o}}
   const eye=()=>{const o=(P.lx||0),c=Math.cos(P.yaw),n=Math.sin(P.yaw);return[P.x+c*o,P.y+P.eye-Math.abs(o)*.16,P.z-n*o]}
   // which boards does a line cross
   function boards(x,y,z,dx,dy,dz,max){const o=[];for(let w=0;w<M.windows.length;w++){const n=S.win[w].n;if(!n)continue;const W=M.windows[w],v=dx*W[2]+dz*W[3];if(Math.abs(v)<.02)continue
@@ -299,7 +305,7 @@ export function make(M,seed=1){
     // player
     if(P.down>0){P.down-=dt;if(P.down<=0){P.hp=P.max;P.safe=2;E('revived');for(const z of S.zs)if(z.st!=='dead'&&hyp(z.x-P.x,z.z-P.z)<7&&Math.abs(z.y-P.y)<2){z.stag=2.4;const d=hyp(z.x-P.x,z.z-P.z)||1;slide(z,(z.x-P.x)/d*1.8,(z.z-P.z)/d*1.8,.25,.4)}}}
     const g=gun(),G=g?GUNS[g.id]:null,live=P.down<=0
-    P.ads=clamp(P.ads+((I.ads&&g&&!P.rel&&!P.sw&&live&&!P.knife)?dt/(G.aim||.18):-dt*7),0,1)
+    P.ads=clamp(P.ads+((I.ads&&g&&!P.rel&&!P.sw&&live&&!P.knife&&!P.thr)?dt/(G.aim||.18):-dt*7),0,1)
     let mx=I.mx,mz=I.mz,ml=hyp(mx,mz);if(ml>1){mx/=ml;mz/=ml}
     // crouch and prone. sprint or jump gets you back up
     if(I.sprint&&mz>.5&&!I.ads&&P.st)P.st=0;if(I.jump&&P.st){P.st=0;I.jump=0}if(!live)P.st=0
@@ -325,21 +331,22 @@ export function make(M,seed=1){
     if(P.rel>0&&g){P.rel-=dt;if(P.rel<=0){P.rel=0;if(G.shell){g.mag++;g.res--;E('shell');if(g.mag<mag(g)&&g.res>0&&!I.fire){P.rel=relTime();P.relMax=P.rel}else E('pump')}else{const n=Math.min(mag(g)-g.mag,g.res);g.mag+=n;g.res-=n;E('reloaded')}}}
     if(live){
       if(I.swap&&P.guns.length>1&&!P.sw){const n=I.swap>9?(P.cur+1)%P.guns.length:I.swap-1;if(n!==P.cur&&n<P.guns.length){P.cur=n;P.rel=0;P.cool=0;P.sw=.5;P.swMax=.5;E('equip',{gun:gun()?.id})}}I.swap=0
-      if(I.knife&&!P.knife&&!P.sw){P.knife=.62;if(P.rel&&!G?.shell)P.rel=0;E('knife');let b=null,bd=2.15;for(const z of S.zs){if(z.st==='dead')continue;const dx=z.x-P.x,dz=z.z-P.z,d=hyp(dx,dz);if(d<bd&&Math.abs(z.y-P.y)<1.2&&(d<.6||(dx*-sn+dz*-cs)/d>.72)){bd=d;b=z}}if(b)hurtZ(b,150+S.round*30,{how:'knife',at:[b.x,b.y+1.3,b.z],dir:[-sn,0,-cs]})}I.knife=0
-      if(I.nade&&P.nades>0&&!P.nadeT){P.nades--;P.nadeT=.8;const c=Math.cos(P.pitch+.12);const n0=eye();S.nades.push({x:n0[0]-sn*.4,y:n0[1],z:n0[2]-cs*.4,vx:-sn*c*13+P.vx*.5,vy:Math.sin(P.pitch+.12)*13+1.5,vz:-cs*c*13+P.vz*.5,t:1.7,id:++S.id});E('nade')}I.nade=0
-      if(g){if(I.reload)reload();I.reload=0
-        if(I.fire&&P.cool<=0&&!P.sw&&!P.knife&&(G.auto||!I.held)&&(!P.rel||G.shell)){if(g.mag>0){if(P.rel)P.rel=0;fire()}else{if(!I.held)E('empty');if(g.res>0)reload()}I.held=1}
-        if(!I.fire)I.held=0;if(g.mag===0&&g.res>0&&(P.dry=(P.dry||0)+dt)>.12&&P.cool<=0&&!P.rel){P.dry=0;reload()}}
+      if(I.knife&&!P.knife&&!P.sw&&!P.thr){P.knife=.62;if(P.rel&&!G?.shell)P.rel=0;E('knife');let b=null,bd=2.15;for(const z of S.zs){if(z.st==='dead')continue;const dx=z.x-P.x,dz=z.z-P.z,d=hyp(dx,dz);if(d<bd&&Math.abs(z.y-P.y)<1.2&&(d<.6||(dx*-sn+dz*-cs)/d>.72)){bd=d;b=z}}if(b)hurtZ(b,150+S.round*30,{how:'knife',at:[b.x,b.y+1.3,b.z],dir:[-sn,0,-cs]})}I.knife=0
+      if(I.nade&&P.nades>0&&!P.nadeT&&!P.knife&&!P.thr)wind(0);I.nade=0
+      if(P.thr>0){const a=P.thr;P.thr=Math.max(0,a-dt);if(a>THROW-LET&&P.thr<=THROW-LET){if(P.thk){if(!S.spkFree){P.spk--;P.spkT=SPK.cd}}else{P.nades--;P.nadeT=.5}S.nades.push({spk:P.thk,...lob(P.thk?13:15),t:P.thk?1.15:1.7,id:++S.id});E('nade')}}
+      if(g){if(I.reload&&!P.thr)reload();I.reload=0
+        if(I.fire&&P.cool<=0&&!P.sw&&!P.knife&&!P.thr&&(G.auto||!I.held)&&(!P.rel||G.shell)){if(g.mag>0){if(P.rel)P.rel=0;fire()}else{if(!I.held)E('empty');if(g.res>0)reload()}I.held=1}
+        if(!I.fire)I.held=0;if(g.mag===0&&g.res>0&&(P.dry=(P.dry||0)+dt)>.12&&P.cool<=0&&!P.rel&&!P.thr){P.dry=0;reload()}}
       const q=P.tg=target()
       if(I.use&&q){if(q.id==='win'){P.boardT+=dt*(P.perks.speed?1.7:1);if(P.boardT>.62){P.boardT=0;S.win[q.i].n++;E('board',{i:q.i});if(P.boardPts<120){P.boardPts+=10;give(10,'board')}}}else if(!P.use&&!q.key){P.use=1;use(q)}}else P.boardT=.25
       if(!I.use)P.use=0
       // its own key, so nobody sends a gun back by accident
       if(I.skip&&q?.id==='boxskip'){S.box.t=0;I.skip=0}else if(I.skip&&q?.back){S.box.st='shut';S.box.t=1;I.skip=0;E('boxshut',{back:1})}
       if(I.drop)toss();I.drop=0
-      if(I.spk){if(P.spk<1)E('nospk');else if(P.spkT>0)E('nospk',{t:P.spkT});else{if(!S.spkFree){P.spk--;P.spkT=SPK.cd}const c=Math.cos(P.pitch+.12),n0=eye();S.nades.push({spk:1,x:n0[0]-sn*.4,y:n0[1],z:n0[2]-cs*.4,vx:-sn*c*12+P.vx*.5,vy:Math.sin(P.pitch+.12)*12+1.5,vz:-cs*c*12+P.vz*.5,t:1.15,id:++S.id});E('nade')}}I.spk=0}
+      if(I.spk){if(P.spk<1)E('nospk');else if(P.spkT>0)E('nospk',{t:P.spkT});else{if(!P.thr&&!P.knife)wind(1)}}I.spk=0}else P.thr=0
     P.spkT=Math.max(0,P.spkT-dt);for(const d of S.floor)d.t-=dt;if(S.floor[0]?.t<=0)S.floor=S.floor.filter(d=>d.t>0)
     // grenades
-    for(const n of S.nades){n.t-=dt;n.vy-=11*dt;const l=hyp(n.vx,n.vy,n.vz)*dt||1e-6,r=ray(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06);{const b=boards(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06)[0];if(b&&b.t<r.t){r.t=b.t;r.n=b.n}};if(r.n&&r.t<=l+.05){const d=n.vx*r.n[0]+n.vy*r.n[1]+n.vz*r.n[2];if(d<0){n.vx=(n.vx-1.45*d*r.n[0])*.6;n.vy=(n.vy-1.45*d*r.n[1])*.6;n.vz=(n.vz-1.45*d*r.n[2])*.6;if(Math.abs(d)>1.5)E('clink',{x:n.x,y:n.y,z:n.z})}}else{n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}const f=floorR(n.x,n.y,n.z);if(f!==null&&n.y<f+.05){n.y=f+.05;if(n.vy<0)n.vy*=-.3}
+    for(const n of S.nades){n.t-=dt;n.vy-=11*dt;const l=hyp(n.vx,n.vy,n.vz)*dt||1e-6,r=ray(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06);{const b=boards(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06)[0];if(b&&b.t<r.t){r.t=b.t;r.n=b.n}};if(r.n&&r.t<=l+.05){const d=n.vx*r.n[0]+n.vy*r.n[1]+n.vz*r.n[2];if(d<0){const u=r.n[1]>.5?d<-1.2?.2:Math.exp(-dt*9):.6;n.vx=(n.vx-1.45*d*r.n[0])*u;n.vy=(n.vy-1.45*d*r.n[1])*.6;n.vz=(n.vz-1.45*d*r.n[2])*u;if(Math.abs(d)>1.5)E('clink',{x:n.x,y:n.y,z:n.z})}}else{n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}const f=floorR(n.x,n.y,n.z);if(f!==null&&n.y<f+.05){n.y=f+.05;if(n.vy<-1.2){n.vy*=-.3;n.vx*=.25;n.vz*=.25}else{n.vy=0;const k=Math.exp(-dt*6);n.vx*=k;n.vz*=k}}
       if(n.t<=0&&n.spk)talk(n);else if(n.t<=0)boom(n.x,n.y,n.z,5.2,420+S.round*70,'boom',0,1)}
     S.nades=S.nades.filter(n=>n.t>0)
     for(const n of S.rk){n.t-=dt;const l=26*dt,rr=ray(n.x,n.y,n.z,n.dx,n.dy,n.dz,l+.1),bd=boards(n.x,n.y,n.z,n.dx,n.dy,n.dz,l);let h=rr.n||bd.length;for(const z of S.zs)if(z.st!=='dead'&&hyp(z.x-n.x,z.z-n.z)<.5+l*.5&&n.y>z.y-.1&&n.y<z.y+z.h+.15)h=1
