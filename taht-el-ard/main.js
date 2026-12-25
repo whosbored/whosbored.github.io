@@ -17,7 +17,7 @@ const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
 async function boot(){
   r=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.autoClear=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.info.autoReset=false
-  M=await fetch('map.json?3').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
+  M=await fetch('map.json?4').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
   const kinds=['suit','worker','nurse','elder','woman','guard','brute']
   const[,st,props,guns,arms,arms2,zg,zt]=await Promise.all([load(tl,()=>{}),glb('station'),glb('props'),glb('guns'),glb('arms'),glb('arms2'),Promise.all(kinds.map(glb)),Promise.all(kinds.map(tx))])
   $('lt').textContent='Turning the lights off...';await new Promise(q=>setTimeout(q,30))

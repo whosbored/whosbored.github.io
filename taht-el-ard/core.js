@@ -260,7 +260,7 @@ export function make(M,seed=1){
     if(P.ground&&I.jump&&live){P.vy=5.15;P.ground=false;E('jump')}I.jump=0
     // low things you can stand on, tall things you slide off
     const fy=floorAt(P.x,P.z)??P.y,tp=topOf(P.x,P.z,P.y);let gy=fy;P.on=0
-    if(tp&&tp[3]>fy+.05){gy=tp[3];if(tp[3]-fy<=1.45)P.on=P.y<gy+1.3?1:0;else if(P.y<=gy+.06){const q=off(tp,P);if(q){const w=4.2*dt/(q[2]||1);P.x+=(q[0]-P.x)*w;P.z+=(q[1]-P.z)*w}P.ground=false;P.slip=.2}}
+    if(tp&&tp[3]>fy+.05){gy=tp[3];if(tp[3]-fy<=1.45)P.on=P.y<gy+1.3?1:0;else if(P.y<=gy+.06){P.on=tp[3]-fy<2.2?1:0;const q=off(tp,P);if(q){const w=4.2*dt/(q[2]||1);P.x+=(q[0]-P.x)*w;P.z+=(q[1]-P.z)*w}P.ground=false;P.slip=.2}}
     P.base=P.on?fy:P.y;P.slip=Math.max(0,(P.slip||0)-dt)
     if(!P.ground){const b=inside(P.x,P.z,P.y,R*.8);if(b){const q=off(b,P);if(q&&q[2]<R+.6){const w=2.4*dt/(q[2]||1);P.x+=(q[0]-P.x)*w;P.z+=(q[1]-P.z)*w}}}
     if(P.ground&&gy>=P.y-.42){P.y+=(gy-P.y)*Math.min(1,dt*18)}else{P.ground=false;P.vy-=11.5*dt;P.y+=P.vy*dt;if(P.y<=gy){if(P.vy<-3)E('land',{v:P.vy});P.y=gy;P.vy=0;P.ground=!(P.slip>0&&tp)}}
@@ -356,7 +356,7 @@ export function make(M,seed=1){
     const reach=(z.boss?1.7:1.18)+(P.on?.35:0),py=P.base??P.y
     if(!z.flee&&d<reach&&Math.abs(py-z.y)<1.1&&P.down<=0){z.vel=0;turn(z,Math.atan2(dx,dz),dt*(z.boss==='gate'?2.4:9));if(z.cd<=0){z.cd=z.boss?1.7:1.15;z.atk=z.boss?.85:.6;z.hitT=z.boss?.5:.36;E('swing',{z})}strike(z,dt,d);head(z);return}
     strike(z,dt,d)
-    const C=z.flee?away:cost;let tx=P.x,tz=P.z;const c=near(z.x,z.z);let straight=!z.flee&&d<5&&!P.on&&Math.abs(P.y-z.y)<.4&&see(z.x,z.y+.7,z.z,P.x,P.y+.7,P.z,1)
+    const C=z.flee?away:cost;let tx=P.x,tz=P.z;const c=near(z.x,z.z,z.y);let straight=!z.flee&&d<5&&!P.on&&Math.abs(P.y-z.y)<.4&&see(z.x,z.y+.7,z.z,P.x,P.y+.7,P.z,1)
     if(!straight&&c>=0){let b=c;const look=z.sp>2.5?3:2;for(let n=0;n<look;n++){let q=b,i=b%GX,j=b/GX|0;for(const[a,e]of NB){const ni=i+a,nj=j+e;if(ni<0||nj<0||ni>=GX||nj>=GZ)continue;const m=nj*GX+ni;if(!open[m]||(a&&e&&(!open[j*GX+ni]||!open[nj*GX+i])))continue;if(Math.abs(fl[m]-fl[b])>1.4||(a&&e&&Math.abs(fl[m]-fl[b])>.5))continue;if(C[m]<C[q])q=m}
         if(q===b)break;const up=fl[q]-z.y;if(up>.5){if(n===0||hyp(cx(q)-z.x,cz(q)-z.z)<.85){z.st='climb';z.t=0;z.dur=z.sp>2.8?.75:1.25;z.fx=z.x;z.fz=z.z;z.fy=z.y;z.tx=cx(q);z.tz=cz(q)+Math.sign(cz(q)-z.z)*.3;z.ty=fl[q];z.yaw=Math.atan2(0,cz(q)-z.z);z.vel=0;head(z);return}break}b=q}
       tx=cx(b);tz=cz(b)}
