@@ -374,7 +374,7 @@ let slow=0;const loop=t=>{const raw=t-last;if(touch&&st==='play'&&raw<200){slow+
 const PRE='foodfight1-',num=v=>typeof v==='number'&&Number.isFinite(v),r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,clean=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,10)||'Friend',local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let LAG=0;const say=t=>{$('msg').textContent=t||''},send=(c,m)=>{const s=JSON.stringify(m),go=()=>{if(c&&c.open)c.send(s)};LAG?setTimeout(go,LAG):go()},parse=(d,f)=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m&&typeof m==='object')f(m)};
 const script=(src,ms)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e);if(ms)setTimeout(no,ms)});
-const lib=async()=>{if(!window.Peer)await script('peerjs.min.js');if(!window.RELAY&&!local)try{await script('https://swanrox.github.io/noodle-brawl/relay.js',5000)}catch(e){}};
+const lib=async()=>{if(!window.Peer)await script('peerjs.min.js');if(!window.RELAY&&!local)try{await script('../noodle-brawl/relay.js',5000)}catch(e){}};
 const popts=()=>{const r=window.RELAY||{},h=String(r.server||'').trim().replace(/^turns?:/,'').replace(/\?.*$/,'');return{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},...(h&&r.username?[{urls:['turn:'+h+'?transport=udp','turn:'+h+'?transport=tcp'],username:String(r.username).trim(),credential:String(r.password).trim()}]:[])]},...(local?{host:location.hostname,port:9000,path:'/'}:{})}};
 const ding=()=>{snd(660,.2,.28,'triangle',1);setTimeout(()=>snd(990,.4,.28,'triangle',1),150)};
 const BOTS=['Easy','Medium','Hard','No bots'];

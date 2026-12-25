@@ -11,7 +11,7 @@ const parse=(d,f)=>{let m;try{m=JSON.parse(d)}catch{return}if(m&&typeof m=='obje
 const script=(src,ms)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e);if(ms)setTimeout(no,ms)})
 async function lib(){
   if(!window.Peer)await script('../food-fight/peerjs.min.js')
-  if(!window.RELAY&&!local)try{await script('https://swanrox.github.io/noodle-brawl/relay.js',5000)}catch{}
+  if(!window.RELAY&&!local)try{await script('../noodle-brawl/relay.js',5000)}catch{}
 }
 function popts(){
   const r=window.RELAY||{},h=String(r.server||'').trim().replace(/^turns?:/,'').replace(/\?.*$/,'')
