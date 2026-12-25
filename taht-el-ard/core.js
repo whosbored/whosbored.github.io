@@ -4,19 +4,29 @@ export const GUNS={
   hakim:{name:'Hakim',type:'rifle',up:'The Pharaoh',dmg:150,head:3,mag:10,res:90,rpm:250,reload:2.1,hip:.032,kick:.026,pen:2,pose:'r',move:.97,aim:.20,zoom:.68},
   rashid:{name:'Rashid',type:'carbine',up:'Rosetta',dmg:98,head:2.8,mag:15,res:120,rpm:400,reload:1.7,hip:.028,kick:.015,pen:2,pose:'r',move:1,aim:.15,zoom:.74},
   karnak:{name:'Karnak',type:'bolt-action rifle',up:'The Obelisk',dmg:215,head:3,mag:7,res:77,rpm:96,reload:2.0,hip:.040,kick:.032,pen:3,pose:'r',move:.97,aim:.22,zoom:.56,bolt:1},
-  saqr:{name:'Saqr',type:'sniper rifle',up:'Eye of Horus',dmg:800,head:2,mag:3,res:6,rpm:46,reload:2.6,hip:.090,kick:.050,pen:5,pose:'r',move:.93,aim:.30,zoom:.94,bolt:1,scope:13,one:1},
+  saqr:{name:'Saqr',type:'sniper rifle',up:'Eye of Horus',dmg:800,head:2,mag:3,res:12,rpm:46,reload:2.6,hip:.090,kick:.050,pen:5,pose:'r',move:.93,aim:.30,zoom:.94,bolt:1,scope:13,one:1},
   portsaid:{name:'Port Said',type:'submachine gun',up:'Canal Cutter',dmg:52,head:2.2,mag:36,res:216,rpm:630,auto:1,reload:1.9,hip:.030,kick:.0072,pen:1,pose:'r',move:1,aim:.14,zoom:.80},
   pump:{name:'Pump',type:'shotgun',up:'Door Closer',dmg:62,head:1.5,mag:6,res:48,rpm:72,pellets:8,shell:.46,reload:.5,hip:.055,ads:.040,kick:.040,pen:2,pose:'r',move:.97,aim:.18,zoom:.80},
   abdeen:{name:'Abdeen',type:'double barrel',up:'Palace Doors',dmg:88,head:1.5,mag:2,res:44,rpm:260,pellets:12,reload:1.75,hip:.075,ads:.058,kick:.055,pen:3,pose:'r',move:1,aim:.16,zoom:.84},
   misr:{name:'Misr',type:'assault rifle',up:'Mother of the World',dmg:84,head:2.4,mag:30,res:240,rpm:620,auto:1,reload:2.2,hip:.030,kick:.0092,pen:2,pose:'r',move:.95,aim:.19,zoom:.72},
   magnum:{name:'Magnum',type:'revolver',up:'Final Call',dmg:480,head:2.2,mag:6,res:54,rpm:300,reload:2.8,hip:.026,kick:.042,pen:4,pose:'p',move:1,aim:.16,zoom:.74},
   aswan:{name:'Aswan',type:'machine gun',up:'High Dam',dmg:96,head:2.2,mag:100,res:300,rpm:680,auto:1,reload:4.6,hip:.040,kick:.0080,pen:3,pose:'r',move:.86,aim:.30,zoom:.74},
-  sarookh:{name:'Sarookh',type:'firework launcher',up:'Eid Mubarak',dmg:1500,head:1,mag:4,res:20,rpm:80,rocket:3.6,reload:2.7,hip:.02,kick:.030,pen:1,pose:'r',move:.93,aim:.22,zoom:.82},
+  sarookh:{name:'Sarookh',type:'firework launcher',up:'Eid Mubarak',dmg:1500,head:1,mag:4,res:28,rpm:80,rocket:3.6,reload:2.7,hip:.02,kick:.030,pen:1,pose:'r',move:.93,aim:.22,zoom:.82},
   thirdrail:{name:'Third Rail',type:'wonder weapon',up:'Live Wire',dmg:3200,head:1,mag:4,res:24,rpm:66,zap:7,reload:2.6,hip:.01,kick:.024,pen:1,pose:'r',move:.95,aim:.20,zoom:.80}}
 const BOX={hakim:.7,saqr:.8,rashid:.8,karnak:.9,portsaid:1,pump:.9,abdeen:1.2,misr:1.3,magnum:1.3,aswan:1.2,sarookh:.8,thirdrail:.7}
 // refill prices, better gun costs more. each upgrade adds to it
 export const AMMO={helwan:500,portsaid:750,pump:750,hakim:750,rashid:750,karnak:750,saqr:1000,abdeen:1000,misr:1000,magnum:1000,aswan:1250,sarookh:1500,thirdrail:2000}
-const refill=g=>Math.round(AMMO[g.id]*[1,2.5,3.2][g.up]/50)*50
+const refill=g=>Math.round(AMMO[g.id]*[1,2,2][Math.min(2,g.up)]/50)*50
+// upgrades never end: damage per level, what the next one costs, and what a gun can do from level 3
+export const DM=n=>n<3?[1,2.6,5][n]:5*1.25**(n-2),UPCOST=n=>n<2?[5000,10000][n]:Math.round(15000*1.25**(n-2)/500)*500
+// the level two guns would be at by some round if you spend about half your points on them
+export const FAIR=r=>{let p=0,n=0;for(let i=1;i<r;i++)p+=COUNT(i)*27;while((p-=UPCOST(n))>=0)n++;return Math.max(3,n)}
+export const FXG={misr:'fire',portsaid:'fire',aswan:'fire',hakim:'jump',rashid:'jump',karnak:'jump',saqr:'jump',helwan:'back',magnum:'back',pump:'push',abdeen:'push',sarookh:'split',thirdrail:'pool'}
+export const FXSAY={fire:'Bullets set zombies on fire',jump:'Headshot kills jump to the next zombie',back:'Headshot kills give the bullet back',push:'Throws back everyone it hits',split:'Rockets split into smaller fireworks',pool:'Leaves electricity on the floor'}
+const roman=n=>{let o='';for(const[v,t]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){o+=t;n-=v}return o}
+// the speaker you throw: price, how long it talks, wait between throws, how many you carry, how far they hear it
+export const SPK={cost:5000,on:5,cd:60,max:2,far:26,at:[3.2,3.2,16.4]}
+export const NUKE=3,REST=25,SELF={d:20,r:3},FLOOR=60
 // stand, crouch, prone: eye height, speed, how much the gun jumps
 export const STANCE=[[1.64,1,1],[1.02,.52,.72],[.38,.20,.45]]
 export const PLANK=[1.05,.085]
@@ -25,12 +35,12 @@ export const PERKS={
   jug:{name:'Juggernaut Juice',cost:2500,say:'Health 100 → 200. Takes 6 hits to die instead of 3.',c:'#b8d94a'},
   speed:{name:'Speed Coffee',cost:3000,say:'Reload twice as fast. Board windows faster.',c:'#d08a4a'},
   tap:{name:'Double Tap Karkade',cost:2000,say:'Every gun shoots 33% faster.',c:'#e0355a'},
-  revive:{name:'Quick Revive Tea',cost:1500,say:'Get back up once when you die. Up to 3 times a game.',c:'#4fd6a0'}}
-export const DROPS={max:'Max Ammo',insta:'Insta-Kill',double:'Double Points',nuke:'Last Call'}
+  revive:{name:'Quick Revive Tea',cost:1500,say:'Get back up once when you die. The price doubles every time you buy it.',c:'#4fd6a0'}}
+export const DROPS={max:'Max Ammo',insta:'Insta-Kill',double:'Double Points',nuke:'Nuke'}
 // special zombies. they take the place of a normal one: from which round, how often, how many at once. nastier means rarer
 export const ROLES={
   thief:{name:'Pickpocket',kind:'suit',from:3,odds:.060,max:2,say:'He grabs your points and runs for the tunnel. Kill him to get them back.'},
-  inspector:{name:'Ticket inspector',kind:'guard',from:5,odds:.040,max:1,say:'His whistle makes the others run. Shoot him while he breathes in.'},
+  inspector:{name:'Ticket inspector',kind:'guard',from:5,odds:.040,max:1,gap:3,say:'When they all stop and look at him, shoot him. His whistle makes them run.'},
   seller:{name:'Street seller',kind:'elder',from:6,odds:.026,max:1,say:'His tray is full of fireworks. Shoot it, but not up close.'}}
 // bosses, and the order they come in: round 5, 10, 15 and so on, then it repeats the last one
 export const BOSS={
@@ -40,7 +50,9 @@ export const BOSS={
 export const LINEUP=[['watch'],['gate'],['driver','watch'],['gate','watch'],['driver','gate','watch']]
 export const GATE={w:.74,lo:.34,hi:1.98,z:.80},DOORS=[-18,-12,-6,0,6,12,18]
 export const BLAST=4.2,PACK={from:4,odds:.5,n:5}
-export const R=.32,EYE=1.64,HP=r=>r<10?50+100*r:950*1.1**(r-9)
+export const R=.32,EYE=1.64,HP=r=>r<10?50+100*r:r<=20?950*1.1**(r-9):950*1.1**11*1.05**(r-20)
+// how many can be alive at once
+export const ALIVE=r=>r<24?Math.min(24,8+r*2):Math.min(32,24+2*((r-20)/4|0))
 export const COUNT=r=>r<10?[0,6,8,13,18,24,27,28,28,29][r]:Math.round(.0842*r*r+.1954*r+22.05)
 // climbing in: lean on the sill, drag the belly over it, drop on the floor, get up. gives [how far, how high, how flat, nose down]
 const ss=(a,b,x)=>{x=x<a?0:x>b?1:(x-a)/(b-a);return x*x*(3-2*x)}
@@ -48,20 +60,21 @@ export const CRAWL=k=>[ss(0,.2,k)*.22+ss(.24,.66,k)*.78,(ss(.02,.17,k)-ss(.58,.7
 const CS=.5,GX=184,GZ=106,OX=-46,OZ=-22,TL=54,TV=25
 export const TRAIN={L:TL,v:TV,from:80}
 const hyp=Math.hypot,clamp=(x,a,b)=>x<a?a:x>b?b:x
+export const ROMAN=roman
 export function make(M,seed=1){
   let s0=seed|0
   const rnd=()=>{s0=s0+0x6D2B79F5|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
   const pick=a=>a[rnd()*a.length|0]
   const S={t:0,round:0,wait:4,left:0,kills:0,heads:0,trainKills:0,zs:[],ev:[],rk:[],over:false,power:false,zones:{start:true},doors:{},drops:[],nades:[],insta:0,double:0,
-    win:M.windows.map(()=>({n:5})),box:{at:0,st:'closed',t:0,uses:0,gun:null},bossQ:[],bossLeft:0,trap:{on:0,cd:0},train:{ph:'idle',t:38,dir:1,x:-999,v:0,want:null,stop:null},punch:{st:'idle',t:0,gun:null},id:0,dropN:0,sinceDrop:0,revives:0,met:{},stolen:0}
+    win:M.windows.map(()=>({n:5})),box:{at:0,st:'closed',t:0,uses:0,gun:null},bossQ:[],bossLeft:0,trap:{on:0,cd:0},train:{ph:'idle',t:38,dir:1,x:-999,v:0,want:null,stop:null},punch:{st:'idle',t:0,gun:null},id:0,dropN:0,sinceDrop:0,revives:0,met:{},stolen:0,pops:[],pools:[],floor:[],spk:null,nk:null,nukeR:-9,nukeGap:NUKE,inspR:-9}
   const E=(k,o={})=>{S.ev.push({k,...o})}
-  const P=S.p={x:M.start[0],y:0,z:M.start[1],vy:0,yaw:0,pitch:0,hp:100,max:100,hurt:9,pts:500,total:500,perks:{},guns:[],cur:0,cool:0,rel:0,sw:0,knife:0,nades:2,nadeT:0,ground:true,stam:1,sprint:false,ads:0,bob:0,down:0,use:0,boardT:0,boardPts:0,bloom:0,eye:EYE,st:0,lean:0,lx:0,kt:0,kp:0,kyt:0,ky:0,vx:0,vz:0,
+  const P=S.p={x:M.start[0],y:0,z:M.start[1],vy:0,yaw:0,pitch:0,hp:100,max:100,hurt:9,pts:500,total:500,perks:{},guns:[],cur:0,cool:0,rel:0,sw:0,knife:0,nades:2,nadeT:0,spk:0,spkT:0,ground:true,stam:1,sprint:false,ads:0,bob:0,down:0,use:0,boardT:0,boardPts:0,bloom:0,eye:EYE,st:0,lean:0,lx:0,kt:0,kp:0,kyt:0,ky:0,vx:0,vz:0,
     in:{mx:0,mz:0,sprint:0,jump:0,fire:0,ads:0,use:0,reload:0,knife:0,nade:0,swap:0}}
   const newGun=(id,up=0)=>{const g={id,up};g.mag=mag(g);g.res=res(g);return g}
   const mag=g=>Math.round(GUNS[g.id].mag*(g.up?1.5:1)),res=g=>Math.round(GUNS[g.id].res*(g.up?1.35:1))
   P.guns=[newGun('helwan')]
   const gun=()=>P.guns[P.cur]
-  const gname=g=>(g.up?GUNS[g.id].up+(g.up>1?' II':''):GUNS[g.id].name)+` (${GUNS[g.id].type})`
+  const gname=g=>(g.up?GUNS[g.id].up+(g.up>1?' '+roman(g.up):''):GUNS[g.id].name)+` (${GUNS[g.id].type})`
   // ---- world
   const F=M.floors,SO=M.solids
   function floorAt(x,z){for(let i=0;i<F.length;i++){const f=F[i];if(x>=f[0]&&x<=f[1]&&z>=f[2]&&z<=f[3])return f[4]===f[5]?f[4]:f[4]+(f[5]-f[4])*clamp((z-9.4)/7,0,1)}return null}
@@ -113,6 +126,7 @@ export function make(M,seed=1){
   const near=(x,z,y)=>{let c=ci(x,z);if(c>=0&&open[c])return c;let b=-1,bd=9;for(let a=-4;a<=4;a++)for(let e=-4;e<=4;e++){const q=ci(x+a*CS,z+e*CS);if(q<0||!open[q])continue;const d=hyp(cx(q)-x,cz(q)-z)+Math.abs(fl[q]-(y??P.base??P.y));if(d<bd){bd=d;b=q}}return b}
   const away=new Float32Array(N) // distance to the nearest tunnel, for whoever is running off
   function flow(){const s=near(P.x,P.z);if(s>=0)spread_(cost,[s])}
+  const lure=new Float32Array(N) // distance to the speaker
   function exits(){spread_(away,M.tunnels.map(t=>near(Math.sign(t[0])*38,0,-1.1)).filter(c=>c>=0))}
   function spread_(cost,from){cost.fill(1e9);const Q=Array.from({length:700},()=>[]);for(const s of from){cost[s]=0;Q[0].push(s)}
     for(let b=0;b<Q.length;b++)for(let k=0;k<Q[b].length;k++){const c=Q[b][k];if((cost[c]*2|0)<b)continue;const i=c%GX,j=c/GX|0
@@ -135,7 +149,7 @@ export function make(M,seed=1){
     if(w>=0)S.lastW=w
     const run=clamp((r-2)/8,0,1),a=rnd(),sp0=a<run*.75?3.3+rnd()*1.0:a<run*.75+.35?1.9+rnd()*.5:.95+rnd()*.35
     const z={id:++S.id,kind:boss?'brute':RL?RL.kind:pick(KINDS),role:RL?role:null,boss,hp:boss?HP(r)*BB.hp+500:HP(r),st:'walk',t:0,x:0,y:0,z:0,yaw:0,sp:boss?BB.sp:Math.min(sp0,4.35),h:boss?2.25:1.78,cd:0,win:-1,slow:0,vy:0,ph:rnd()*9,stag:0,wob:rnd()*6.3,gait:sp0>2.8?'run':sp0>1.6?'walk':'slouch',lane:(rnd()-.5)*1.2,rest:0,hx:0,hy:0,hz:0}
-    if(role==='thief'){z.sp=3.5;z.gait='run';z.hp*=.75}else if(role==='inspector'){z.sp=1.9;z.gait='walk';z.hp*=1.25;z.wcd=2+rnd()*3}else if(role==='seller'){z.sp=1.15;z.gait='slouch';z.hp*=1.4}
+    if(role==='thief'){z.sp=3.5;z.gait='run';z.hp*=.75}else if(role==='inspector'){z.sp=1.9;z.gait='walk';z.hp*=1.25;z.wcd=2+rnd()*3;z.blows=r>=20?2:1}else if(role==='seller'){z.sp=1.15;z.gait='slouch';z.hp*=1.4}
     if(RL&&!S.met[role]){S.met[role]=1;E('meet',{role})}
     z.max=z.hp
     if(w<0){const t=M.tunnels[-1-w];z.x=Math.sign(t[0])*(33+rnd()*5);z.z=(rnd()-.5)*2;z.y=-1.1}
@@ -147,22 +161,25 @@ export function make(M,seed=1){
   function step_(z,x){const s=S.train.side;z.win=-1;z.st='exit';z.t=0;z.dur=.75;z.fx=x;z.fz=s*1.15;z.fy=.05;z.tx=x+(rnd()-.5)*.6;z.tz=s*(2.75+rnd()*.35);z.ty=0;z.x=x;z.z=z.fz;z.y=z.fy;z.yaw=s>0?0:3.1416;z.vel=1.6;head(z)}
   // rough head spot, the game overwrites it with the real one from the model
   const head=z=>{z.hx=z.x+Math.sin(z.yaw)*.18;z.hz=z.z+Math.cos(z.yaw)*.18;z.hy=z.y+z.h*.93}
-  function kill(z,how,dir){if(z.st==='dead')return;z.st='dead';z.t=0;z.how=how;z.dir=dir;S.kills++;if(how==='head')S.heads++;if(how==='train')S.trainKills++
+  function kill(z,how,dir,free){if(z.st==='dead')return;z.st='dead';z.t=0;z.how=how;z.dir=dir;S.kills++;if(how==='head')S.heads++;if(how==='train')S.trainKills++
     if(z.loot){P.pts+=z.loot;E('lootback',{n:z.loot,z});z.loot=0}
-    if(how!=='nuke')give(z.boss?500:how==='head'?100:how==='knife'?130:how==='trap'?40:60,how)
+    if(how!=='nuke'&&!free)give(z.boss?500:how==='head'?100:how==='knife'?130:how==='trap'?40:60,how)
     E('die',{z,how,dir});S.sinceDrop++
-    if(z.boss){drop(z,'max')}else if(how!=='nuke'&&S.dropN<4&&z.y>-1&&(rnd()<.025||S.sinceDrop>28)){drop(z,pick(['max','insta','double','nuke']))}}
-  function drop(z,kind){S.sinceDrop=0;S.dropN++;let x=clamp(z.x,-28,28),q=z.z,y=z.y;const W=M.windows[z.win];if(W){x=W[0]+W[2]*1.3;q=W[1]+W[3]*1.3;y=W[4]}
+    if(z.boss){drop(z,'max')}else if(how!=='nuke'&&S.dropN<4&&z.y>-1&&(rnd()<.025||S.sinceDrop>28)){const k=['max','insta','double'];if(S.round-S.nukeR>=S.nukeGap)k.push('nuke');drop(z,pick(k))}}
+  function drop(z,kind){S.sinceDrop=0;S.dropN++;if(kind==='nuke')S.nukeR=S.round;let x=clamp(z.x,-28,28),q=z.z,y=z.y;const W=M.windows[z.win];if(W){x=W[0]+W[2]*1.3;q=W[1]+W[3]*1.3;y=W[4]}
     const c=near(x,q,y);if(c>=0&&ci(x,q)!==c){x=cx(c);q=cz(c)}S.drops.push({kind,x,z:q,y:floorAt(x,q)??y,t:26,id:++S.id});E('drop',{kind})}
   // the tray goes off: takes everyone near him with it
   function blow(z){if(z.st==='dead')return;const x=z.x,y=z.y+1,q=z.z;kill(z,'boom',[0,.6,0]);boom(x,y,q,BLAST,HP(S.round)*2.6+300,'boom',1);E('tray',{x,y,z:q});const e=hyp(P.x-x,P.z-q);if(e<BLAST*.86&&Math.abs(P.y-z.y)<2)hurtP(62*(1-e/BLAST*.55),{x,z:q,tray:1})}
   function hurtZ(z,d,o){if(z.st==='dead')return
     if(z.role==='seller'&&(o.tray||o.how==='boom'||o.how==='zap')){E('hit',{z,at:o.at,how:'boom',dir:o.dir,weak:1});blow(z);return}
-    if(z.inh>0&&o.pts!==0){z.inh=0;z.wcd=9;z.stag=1.3;E('choke',{z});give(50,'choke')}
+    // he chokes on the whistle and everyone around him loses it for a moment
+    if(z.inh>0&&o.pts!==0){z.inh=0;calm(z);let n=0;for(const q of S.zs)if(q!==z&&!q.boss&&q.st==='walk'&&hyp(q.x-z.x,q.z-z.z)<10&&Math.abs(q.y-z.y)<2.5){q.stag=Math.max(q.stag,3);n++}z.stag=1.3;E('choke',{z,n});give(50,'choke')}
     if((S.insta>0||o.one)&&!z.boss)d=1e9
     if(z.boss&&o.how!=='train'){if(o.weak){d=d*(z.boss==='driver'&&!(z.callT>0)?3:6)+z.max*.022;if(z.callT>0&&(z.lampD=(z.lampD||0)+d)>z.max*.045){z.callT=0;z.ccd=24;z.stag=1.8;E('cancel',{z});give(100,'cancel')}z.lamp=(z.lamp||0)+1;z.rage=(z.rage||0)+d;if(z.rage>z.max*.22&&S.t>(z.calm||0)){z.rage=0;z.stag=z.boss==='gate'?2.8:1.5;z.calm=S.t+4.5;z.dash=z.wind=0;z.st='walk';E('bosshurt',{z})}}else if(o.how!=='zap'&&o.how!=='boom'&&!(z.boss==='gate'&&z.stag>0))d*=.42}
     z.hp-=d;E('hit',{z,at:o.at,how:o.how,dir:o.dir,weak:o.weak});if(z.hp<=0)kill(z,o.how,o.dir);else{if(o.pts!==0)give(10);if(!z.boss&&(o.how==='head'||d>z.max*.35))z.stag=Math.max(z.stag,.28)}}
-  function hurtP(d,from){if(P.down>0||S.over||P.safe>0||S.god)return;P.hp-=d;P.hurt=0;E('hurt',{d,x:from?.x,z:from?.z})
+  // done whistling, now he comes for you like the rest
+  const calm=z=>{z.blows=0;z.done=1;z.sp=S.round>=10?3.5:2.2;z.gait=z.sp>2.8?'run':'walk'}
+  function hurtP(d,from){if(P.down>0||S.over||P.safe>0||S.god||d<=0)return;P.hp-=d;P.hurt=0;E('hurt',{d,x:from?.x,z:from?.z})
     if(P.hp<=0){P.hp=0;if(P.perks.revive){P.down=1.7;delete P.perks.revive;E('down')}else{S.over=true;E('over',{by:from})}}}
   // ---- shooting
   // down the sights the first shot goes exactly where the post points
@@ -187,27 +204,37 @@ export function make(M,seed=1){
         let v=den>1e-6?clamp((db*da-ab)/den,0,1):0;const u=da+db*v;if(u>0&&u<w.t+.1){const qx=ax+bx*v-dx*u,qy=ay+by*v-dy*u,qz=az+bz*v-dz*u,q=qx*qx+qy*qy+qz*qz;if(q<r*r)hit={z,t:u-Math.sqrt(r*r-q),how:'body'}}}
       if(hit)hs.push(hit)}
     hs.sort((a,b)=>a.t-b.t);return{w,hs}}
-  function fire(){const g=gun(),G=GUNS[g.id];g.mag--;P.cool+=60/G.rpm/(P.perks.tap?1.33:1)
-    const mul=[1,2.6,5][g.up],n=G.pellets||1,done=new Set,sp=spread(),tr=[]
+  function fire(){const g=gun(),G=GUNS[g.id];g.mag--;g.gave=0;P.cool+=60/G.rpm/(P.perks.tap?1.33:1)
+    const mul=DM(g.up),lv=Math.min(3,g.up),ex=g.up>2?FXG[g.id]:null,n=G.pellets||1,done=new Set,sp=spread(),tr=[]
     for(let i=0;i<n;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*sp,yw=P.yaw+P.ky+Math.cos(a)*q,pt=P.pitch+P.kp+Math.sin(a)*q,c=Math.cos(pt),dx=-Math.sin(yw)*c,dy=Math.sin(pt),dz=-Math.cos(yw)*c
-      const b=ballistic(dx,dy,dz,g,G);let end=b.w.t,k=0,wd=1,pen=G.pen+g.up,hitN=b.w.n,wood=0
-      const[X,Y,Z]=eye();if(G.rocket){S.rk.push({id:++S.id,x:X+dx*.5+Math.cos(yw)*.12,y:Y+dy*.5-.08,z:Z+dz*.5-Math.sin(yw)*.12,dx,dy,dz,t:4,d:G.dmg*mul,r:G.rocket+g.up*.5,up:g.up});E('rocket');break}
+      const b=ballistic(dx,dy,dz,g,G);let end=b.w.t,k=0,wd=1,pen=G.pen+lv,hitN=b.w.n,wood=0
+      const[X,Y,Z]=eye();if(G.rocket){S.rk.push({id:++S.id,x:X+dx*.5+Math.cos(yw)*.12,y:Y+dy*.5-.08,z:Z+dz*.5-Math.sin(yw)*.12,dx,dy,dz,t:4,d:G.dmg*mul,r:G.rocket+Math.min(2,g.up)*.5,up:g.up,ex});E('rocket');break}
       if(G.zap){let first=b.hs[0]?.z;if(!first){let bd=.93;for(const z of S.zs){if(z.st==='dead')continue;const ex=z.x-X,ey=z.y+1.2-Y,ez=z.z-Z,d=hyp(ex,ey,ez),q=(ex*dx+ey*dy+ez*dz)/d;if(d<16&&q>bd&&see(X,Y,Z,z.x,z.y+1.2,z.z)){bd=q;first=z}}}
-        const chain=[];let at=first;while(at&&chain.length<G.zap+g.up*3){chain.push(at);let nx=null,nd=5;for(const z of S.zs)if(z.st!=='dead'&&!chain.includes(z)){const d=hyp(z.x-at.x,z.y-at.y,z.z-at.z);if(d<nd){nd=d;nx=z}}at=nx}
-        E('zap',{chain:chain.map(z=>[z.x,z.y+1.25,z.z]),end:[X+dx*end,Y+dy*end,Z+dz*end]});for(const z of chain)hurtZ(z,G.dmg*mul,{how:'zap',at:[z.x,z.y+1.2,z.z]});break}
+        const chain=[];let at=first;while(at&&chain.length<G.zap+lv*3){chain.push(at);let nx=null,nd=5;for(const z of S.zs)if(z.st!=='dead'&&!chain.includes(z)){const d=hyp(z.x-at.x,z.y-at.y,z.z-at.z);if(d<nd){nd=d;nx=z}}at=nx}
+        E('zap',{chain:chain.map(z=>[z.x,z.y+1.25,z.z]),end:[X+dx*end,Y+dy*end,Z+dz*end]});if(ex){const a=chain[0],x=a?a.x:X+dx*(end-.3),z=a?a.z:Z+dz*(end-.3);S.pools.push({id:++S.id,x,z,y:floorAt(x,z)??P.y,t:4,n:0,d:G.dmg*mul*.15})}for(const z of chain)hurtZ(z,G.dmg*mul,{how:'zap',at:[z.x,z.y+1.2,z.z]});break}
       const ev=b.hs.concat(boards(X,Y,Z,dx,dy,dz,b.w.t)).sort((p,q)=>p.t-q.t)
       for(const h of ev){if(pen<=0)break
         // small bullets stop in the wood, bigger ones go through but lose a bit
         if(h.n&&!h.shield){if(i<4)E('wood',{at:[X+dx*h.t,Y+dy*h.t,Z+dz*h.t],n:h.n});if(G.pen<2){end=h.t;hitN=null;wood=1;break}wd*=.7;continue}
         if(h.shield){if(i<4)E('shield',{at:[X+dx*h.t,Y+dy*h.t,Z+dz*h.t],n:h.sn});end=h.t;hitN=null;wood=1;break}
         pen--;const fall=G.pellets?clamp(1.35-h.t/14,.15,1):1,at=[X+dx*h.t,Y+dy*h.t,Z+dz*h.t]
-        hurtZ(h.z,G.dmg*mul*fall*(h.how==='head'?G.head:1)*(k?.75:1)*wd,{how:h.how,weak:h.weak,one:G.one,tray:h.tray,at,dir:[dx,dy,dz],pts:done.has(h.z)?0:1});done.add(h.z);k++;if(h.z.boss){end=h.t;break}}
+        hurtZ(h.z,G.dmg*mul*fall*(h.how==='head'?G.head:1)*(k?.75:1)*wd,{how:h.how,weak:h.weak,one:G.one,tray:h.tray,at,dir:[dx,dy,dz],pts:done.has(h.z)?0:1});done.add(h.z);k++;if(ex)extra(ex,g,G,h,mul,dx,dz);if(h.z.boss){end=h.t;break}}
       tr.push([dx,dy,dz,end,k<1&&end<69&&!wood?hitN:null])}
     P.bloom=Math.min(.045,P.bloom+G.hip*(G.auto?.13:.18));{const m=(1-P.ads*.3)*STANCE[P.st][2];P.kt+=G.kick*(.8+rnd()*.35)*m;P.kyt+=(rnd()-.5)*G.kick*.7*m;P.pitch=clamp(P.pitch+G.kick*.16*m,-1.45,1.45)}E('shot',{gun:g.id,up:g.up,tr,last:g.mag===0})}
+  // what a level 3 gun does on top of the hit
+  function extra(ex,g,G,h,mul,dx,dz){const z=h.z,dead=z.st==='dead'
+    if(ex==='fire'){if(!dead){z.burn=3;z.bd=Math.max(z.bd||0,G.dmg*mul*(z.boss?.2:.6))}}
+    else if(ex==='push'){if(!dead&&!z.boss&&z.st==='walk'&&h.t<10&&!(z.kt>0)){const l=hyp(dx,dz)||1;z.kx=dx/l*8;z.kz=dz/l*8;z.kt=.32;z.stag=Math.max(z.stag,.8)}}
+    else if(dead&&h.how==='head'){if(ex==='back'){if(g.mag<mag(g)&&!g.gave){g.gave=1;g.mag++;E('back')}}else if(ex==='jump')hop(z,G,mul,3)}}
+  // the bullet carries on into the closest one it can see
+  function hop(z,G,mul,n){let b=null,bd=6;for(const q of S.zs){if(q.st==='dead'||q===z||q.st==='gone')continue;const d=hyp(q.x-z.x,q.y-z.y,q.z-z.z);if(d<bd&&see(z.x,z.y+1.5,z.z,q.x,q.y+1.4,q.z)){bd=d;b=q}}
+    if(!b)return;E('hop',{a:[z.x,z.y+1.6,z.z],b:[b.hx,b.hy,b.hz]});const l=bd||1;hurtZ(b,G.dmg*mul*G.head*.8,{how:'head',one:G.one,at:[b.hx,b.hy,b.hz],dir:[(b.x-z.x)/l,.1,(b.z-z.z)/l]});if(b.st==='dead'&&n>1)hop(b,G,mul,n-1)}
   const canRel=()=>{const g=gun();return g.mag<mag(g)&&g.res>0&&!P.rel&&!P.sw}
   const relTime=()=>{const g=GUNS[gun().id];return(g.shell||g.reload)*(P.perks.speed?.5:1)}
   function reload(){if(!canRel())return;P.rel=relTime()+(GUNS[gun().id].shell?.25:0);P.relMax=P.rel;E('reload',{gun:gun().id,t:P.rel})}
-  function boom(x,y,z,r,d,how,fire){E('boom',{x,y,z,fire});for(const q of S.zs){const e=hyp(q.x-x,q.y+.9-y,q.z-z);if(e<r&&q.st!=='dead')hurtZ(q,d*(1-e/r*.6),{how,at:[q.x,q.y+1,q.z],dir:[(q.x-x)/e,.4,(q.z-z)/e]})}}
+  // your own rockets and grenades hurt a bit up close, but they never finish you off
+  function boom(x,y,z,r,d,how,fire,own){E('boom',{x,y,z,fire,small:r<2.5});if(own){const e=hyp(P.x-x,P.z-z),v=Math.max(0,P.y-y,y-P.y-1.7);if(e<SELF.r&&v<1&&(e<.8||see(x,y+.15,z,P.x,P.y+1,P.z)))hurtP(Math.max(0,Math.min(SELF.d*(1-e/SELF.r),P.hp-1)),{x,z,self:1})}
+    for(const q of S.zs){const e=hyp(q.x-x,q.y+.9-y,q.z-z);if(e<r&&q.st!=='dead')hurtZ(q,d*(1-e/r*.6),{how,at:[q.x,q.y+1,q.z],dir:[(q.x-x)/e,.4,(q.z-z)/e]})}}
   // ---- things to use
   const fmt=n=>n.toLocaleString('en-US')
   const coming=i=>S.zs.some(q=>q.win===i&&q.st==='vault')
@@ -217,21 +244,29 @@ export function make(M,seed=1){
     for(const d of M.doors)if(!S.doors[d.id])add(d.at[0]+clamp(P.x-d.at[0],-(d.box[1]-d.box[0])/2,(d.box[1]-d.box[0])/2)*(d.box[1]-d.box[0]>1?1:0),d.at[1],d.box[5]-d.box[4]>1.5?d.at[2]+clamp(P.z-d.at[2],-1,1):(d.box[4]+d.box[5])/2,2.1,{id:'door',d,text:d.kind==='rubble'?'Clear the rubble':'Open: '+d.name,cost:d.cost})
     for(const w of M.wallguns){const G=GUNS[w.gun],own=P.guns.find(g=>g?.id===w.gun),a=[w.p[0]+w.n[0]*.5,w.p[1]-1.45,w.p[2]+w.n[1]*.5]
       if(own){const c=own.up?refill(own):w.cost/2|0;add(...a,1.9,{id:'wammo',g:own,text:`${gname(own)} ammo`,cost:c,off:own.res>=res(own)?'Ammo is full':null})}else add(...a,1.9,{id:'wgun',w,text:`${G.name} (${G.type})`,cost:w.cost})}
-    const bp=M.boxes[b.at];if(b.st==='closed')add(bp[0],bp[1],bp[2],1.9,{id:'box',text:'Mystery Box',cost:950});else if(b.st==='ready')add(bp[0],bp[1],bp[2],2.0,{id:'take',text:`Take ${GUNS[b.gun].name} (${GUNS[b.gun].type})`,free:1})
-    for(const k of M.perks){const p=PERKS[k.id];add(k.p[0],k.p[1],k.p[2],1.25,{id:'perk',p:k.id,text:p.name,cost:p.cost,say:p.say,off:P.perks[k.id]?'You already have this':!S.power?'Needs power':k.id==='revive'&&S.revives>=3?'Sold out':null})}
+    for(const d of S.floor)add(d.x,d.y,d.z,1.7,{id:'pick',d,text:`Pick up ${gname(d.g)}`,free:1,off:P.guns.some(g=>g?.id===d.g.id)||S.punch.gun?.id===d.g.id?'You already have one':null})
+    const bp=M.boxes[b.at];if(b.st==='closed')add(bp[0],bp[1],bp[2],1.9,{id:'box',text:'Mystery Box',cost:950});else if(b.st==='spin')add(bp[0],bp[1],bp[2],2.0,{id:'boxskip',key:'skip',text:'Show it now',free:1});else if(b.st==='ready')add(bp[0],bp[1],bp[2],2.0,{id:'take',text:`Take ${GUNS[b.gun].name} (${GUNS[b.gun].type})`,free:1,back:1})
+    for(const k of M.perks){const p=PERKS[k.id];add(k.p[0],k.p[1],k.p[2],1.25,{id:'perk',p:k.id,text:p.name,cost:p.cost*(k.id==='revive'?2**S.revives:1),say:p.say,off:P.perks[k.id]?'You already have this':!S.power?'Needs power':null})}
     if(gun())for(const a of M.ammo){const g=gun(),c=refill(g);add(a[0]+Math.sin(a[3])*.5,a[1],a[2]+Math.cos(a[3])*.5,1.8,{id:'ammo',text:`Refill ${gname(g)}`,cost:c,say:'Works on any gun, even from the box',off:g.res>=res(g)&&g.mag>=mag(g)?'Ammo is full':null})}
-    {const g=gun(),c=g?.up?10000:5000,q=S.punch;if(q.st==='ready')add(4,0,-19.7,2.1,{id:'ptake',text:`Take ${gname(q.gun)}`,free:1});else if(q.st==='idle'&&g)add(4,0,-19.7,2.1,{id:'punch',text:`Punch-a-Ticket: ${gname(g)}`,cost:c,say:g.up?'Damage x5 in total, full ammo':'Damage x2.6, bigger mag, full ammo',off:!S.power?'Needs power':g.up>1?'Already maxed out':null})}
+    {const g=gun(),c=g?UPCOST(g.up):0,q=S.punch;if(q.st==='ready')add(4,0,-19.7,2.1,{id:'ptake',text:`Take ${gname(q.gun)}`,free:1});else if(q.st==='idle'&&g)add(4,0,-19.7,2.1,{id:'punch',text:`Punch-a-Ticket: ${gname(g)}`,cost:c,say:!g.up?'Damage x2.6, bigger mag, full ammo':g.up<2?'Damage x5 in total, full ammo':g.up<3?`${FXSAY[FXG[g.id]]}. Damage x${+DM(3).toFixed(1)}, full ammo`:`Level ${roman(g.up+1)}. Damage x${+DM(g.up+1).toFixed(1)}, full ammo`,off:!S.power?'Needs power':null})}
+    add(SPK.at[0],SPK.at[1],SPK.at[2]+.5,1.7,{id:'spk',text:'Station speaker',cost:SPK.cost,say:'Throw it and they run to it. On the tracks, a train follows.',off:P.spk>=SPK.max?`You can only carry ${SPK.max}`:null})
     {const f=P.guns.some(g=>g&&g.id==='saqr');add(-.3,0,-19.85,1.9,{id:'heat',text:'Heat scope for the Saqr',cost:HEAT,say:'Zombies glow in the dark. You can turn it on and off.',off:P.heat?'You already have this':!f?'Only fits the Saqr sniper from the Mystery Box':null})}
     if(!S.power)add(M.power[0],0,M.power[2],2.0,{id:'power',text:'Turn on the power',free:1})
     for(const a of M.trap.at)add(a[0],a[1],a[2],1.5,{id:'trap',text:'Electric gate, 25 seconds',cost:1000,off:!S.power?'Needs power':S.trap.on>0?'Running':S.trap.cd>0?'Cooling down':null})
     o.sort((a,b)=>a[0]-b[0]);return o[0]?.[1]||null}
-  const take=g=>{if(P.guns[0]===null)P.guns=[g],P.cur=0;else if(P.guns.length<2){P.guns.push(g);P.cur=P.guns.length-1}else P.guns[P.cur]=g;P.rel=0;P.cool=0;P.sw=.5;P.swMax=.5;E('equip',{gun:g.id})}
+  const take=(g,n=2)=>{if(P.guns[0]===null)P.guns=[g],P.cur=0;else if(P.guns.length<Math.max(2,n)){P.guns.push(g);P.cur=P.guns.length-1}else P.guns[P.cur]=g;P.rel=0;P.cool=0;P.sw=.5;P.swMax=.5;E('equip',{gun:g.id})}
+  // put a gun on the floor in front of you. you can grab it back for a while
+  function lay(g,n=0){let x=P.x,z=P.z,y=floorAt(x,z)??P.y;for(const k of[1.4,.9,.5]){const a=P.x-Math.sin(P.yaw)*k,b=P.z-Math.cos(P.yaw)*k,f=floorAt(a,b);if(f!==null&&Math.abs(f-P.y)<.6&&!inside(a,b,f,.2)){x=a;z=b;y=f;break}}
+    S.floor.push({id:++S.id,g,n,x,y,z,yaw:P.yaw,t:FLOOR});if(S.floor.length>5)S.floor.shift()}
+  function toss(){const n=P.guns.length;if(n<2||!gun()){E('nodrop');return}const g=gun();lay(g,n);P.guns.splice(P.cur,1);P.cur=Math.min(P.cur,P.guns.length-1);P.rel=P.cool=0;P.sw=P.swMax=.4;E('tossed',{g});E('equip',{gun:gun().id})}
   function use(q){if(!q)return;if(q.off){E('no');return}if(q.cost&&!pay(q.cost)){E('no',{poor:1});return}
     if(q.id==='door'){S.doors[q.d.id]=true;for(const z of q.d.opens)S.zones[z]=true;redo();grid();flow();exits();E('door',{d:q.d})}
     else if(q.id==='wgun'){take(newGun(q.w.gun));E('buy')}
     else if(q.id==='wammo'){q.g.res=res(q.g);E('buy')}
     else if(q.id==='ammo'){const g=gun();g.res=res(g);g.mag=mag(g);P.rel=0;E('buy')}
     else if(q.id==='box'){const b=S.box;b.uses++;b.st='spin';b.t=3.6;b.lost=b.uses>3&&rnd()<.24;const o=Object.entries(BOX).filter(([k])=>!P.guns.some(g=>g?.id===k));let s=0;for(const e of o)s+=e[1];let k=rnd()*s;b.gun=o[0][0];for(const e of o)if((k-=e[1])<0){b.gun=e[0];break}E('box')}
+    else if(q.id==='pick'){S.floor=S.floor.filter(d=>d!==q.d);if(P.guns[0]!==null&&P.guns.length>1&&P.guns.length>=Math.max(2,q.d.n))lay(gun());take(q.d.g,q.d.n)}
+    else if(q.id==='spk'){P.spk++;E('buy');E('gotspk',{n:P.spk})}
     else if(q.id==='take'){take(newGun(S.box.gun));S.box.st='closed';E('buy')}
     else if(q.id==='perk'){P.perks[q.p]=1;if(q.p==='jug'){P.max=200;P.hp=200}if(q.p==='revive')S.revives++;E('perk',{p:q.p})}
     else if(q.id==='heat'){P.heat=1;P.heatOn=1;E('heat')}
@@ -239,6 +274,9 @@ export function make(M,seed=1){
     else if(q.id==='trap'){S.trap.on=25;E('trap')}
     else if(q.id==='punch'){const g=gun();S.punch={st:'work',t:3.2,gun:g,slots:Math.max(2,P.guns.length)};P.guns.splice(P.cur,1);P.cur=0;if(!P.guns.length)P.guns.push(null);P.rel=0;P.sw=.4;P.swMax=.4;E('punch')}
     else if(q.id==='ptake'){const g=S.punch.gun,sl=S.punch.slots||2;S.punch={st:'idle',t:0,gun:null};if(P.guns[0]===null)P.guns=[g],P.cur=0;else if(P.guns.length<sl)P.guns.push(g),P.cur=P.guns.length-1;else P.guns[P.cur]=g;P.sw=.5;P.swMax=.5;E('equip',{gun:g.id})}}
+  // the speaker landed. if thats on the tracks the train gets there right as it stops talking
+  function talk(n){const c=near(n.x,n.z,n.y),x=c>=0&&floorAt(n.x,n.z)===null?cx(c):n.x,z=c>=0&&floorAt(n.x,n.z)===null?cz(c):n.z,y=floorAt(x,z)??0,rail=y<-.9&&Math.abs(z)<1.75&&Math.abs(x)<30,T=S.train
+    S.spk={id:n.id,x,y,z,on:SPK.on,rail};if(c>=0)spread_(lure,[c]);if(rail&&T.ph==='idle'&&!T.want)T.want={spk:1,x};E('spkon',{x,y,z,rail,busy:rail&&!T.want?.spk})}
   // ---- one step
   const soon=()=>{const t=S.train;if(t.ph==='idle')t.t=Math.min(t.t,1.2)}
   function step(dt){S.t+=dt;if(S.over){for(const z of S.zs)z.t+=dt;return}
@@ -278,34 +316,44 @@ export function make(M,seed=1){
         if(I.fire&&P.cool<=0&&!P.sw&&!P.knife&&(G.auto||!I.held)&&(!P.rel||G.shell)){if(g.mag>0){if(P.rel)P.rel=0;fire()}else{if(!I.held)E('empty');if(g.res>0)reload()}I.held=1}
         if(!I.fire)I.held=0;if(g.mag===0&&g.res>0&&(P.dry=(P.dry||0)+dt)>.12&&P.cool<=0&&!P.rel){P.dry=0;reload()}}
       const q=P.tg=target()
-      if(I.use&&q){if(q.id==='win'){P.boardT+=dt*(P.perks.speed?1.7:1);if(P.boardT>.62){P.boardT=0;S.win[q.i].n++;E('board',{i:q.i});if(P.boardPts<120){P.boardPts+=10;give(10,'board')}}}else if(!P.use){P.use=1;use(q)}}else P.boardT=.25
-      if(!I.use)P.use=0}
+      if(I.use&&q){if(q.id==='win'){P.boardT+=dt*(P.perks.speed?1.7:1);if(P.boardT>.62){P.boardT=0;S.win[q.i].n++;E('board',{i:q.i});if(P.boardPts<120){P.boardPts+=10;give(10,'board')}}}else if(!P.use&&!q.key){P.use=1;use(q)}}else P.boardT=.25
+      if(!I.use)P.use=0
+      // its own key, so nobody sends a gun back by accident
+      if(I.skip&&q?.id==='boxskip'){S.box.t=0;I.skip=0}else if(I.skip&&q?.back){S.box.st='shut';S.box.t=1;I.skip=0;E('boxshut',{back:1})}
+      if(I.drop)toss();I.drop=0
+      if(I.spk){if(P.spk<1)E('nospk');else if(P.spkT>0)E('nospk',{t:P.spkT});else{P.spk--;P.spkT=SPK.cd;const c=Math.cos(P.pitch+.12),n0=eye();S.nades.push({spk:1,x:n0[0]-sn*.4,y:n0[1],z:n0[2]-cs*.4,vx:-sn*c*12+P.vx*.5,vy:Math.sin(P.pitch+.12)*12+1.5,vz:-cs*c*12+P.vz*.5,t:1.15,id:++S.id});E('nade')}}I.spk=0}
+    P.spkT=Math.max(0,P.spkT-dt);for(const d of S.floor)d.t-=dt;if(S.floor[0]?.t<=0)S.floor=S.floor.filter(d=>d.t>0)
     // grenades
     for(const n of S.nades){n.t-=dt;n.vy-=11*dt;const l=hyp(n.vx,n.vy,n.vz)*dt||1e-6,r=ray(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06);{const b=boards(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06)[0];if(b&&b.t<r.t){r.t=b.t;r.n=b.n}};if(r.n&&r.t<=l+.05){const d=n.vx*r.n[0]+n.vy*r.n[1]+n.vz*r.n[2];if(d<0){n.vx=(n.vx-1.45*d*r.n[0])*.6;n.vy=(n.vy-1.45*d*r.n[1])*.6;n.vz=(n.vz-1.45*d*r.n[2])*.6;if(Math.abs(d)>1.5)E('clink',{x:n.x,y:n.y,z:n.z})}}else{n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}const f=floorR(n.x,n.y,n.z);if(f!==null&&n.y<f+.05){n.y=f+.05;if(n.vy<0)n.vy*=-.3}
-      if(n.t<=0)boom(n.x,n.y,n.z,5.2,420+S.round*70,'boom')}
+      if(n.t<=0&&n.spk)talk(n);else if(n.t<=0)boom(n.x,n.y,n.z,5.2,420+S.round*70,'boom',0,1)}
     S.nades=S.nades.filter(n=>n.t>0)
     for(const n of S.rk){n.t-=dt;const l=26*dt,rr=ray(n.x,n.y,n.z,n.dx,n.dy,n.dz,l+.1),bd=boards(n.x,n.y,n.z,n.dx,n.dy,n.dz,l);let h=rr.n||bd.length;for(const z of S.zs)if(z.st!=='dead'&&hyp(z.x-n.x,z.z-n.z)<.5+l*.5&&n.y>z.y-.1&&n.y<z.y+z.h+.15)h=1
-      n.x+=n.dx*Math.min(l,rr.t-.08);n.y+=n.dy*Math.min(l,rr.t-.08);n.z+=n.dz*Math.min(l,rr.t-.08);if(h||n.t<=0){n.t=-1;boom(n.x,n.y,n.z,n.r,n.d,'boom',1)}}
+      n.x+=n.dx*Math.min(l,rr.t-.08);n.y+=n.dy*Math.min(l,rr.t-.08);n.z+=n.dz*Math.min(l,rr.t-.08);if(h||n.t<=0){n.t=-1;boom(n.x,n.y,n.z,n.r,n.d,'boom',1,1);if(n.ex)for(let i=0;i<5;i++){const a=i*1.257+rnd(),q=1.7+rnd()*.9;S.pops.push({x:n.x+Math.cos(a)*q,y:n.y+.2,z:n.z+Math.sin(a)*q,t:.22+i*.11,d:n.d*.4})}}}
+    for(const n of S.pops)if((n.t-=dt)<=0)boom(n.x,n.y,n.z,2.3,n.d,'boom',1)
+    S.pops=S.pops.filter(n=>n.t>0)
+    // electricity on the floor
+    for(const n of S.pools){n.t-=dt;if((n.n-=dt)<=0){n.n=.5;for(const z of S.zs)if(z.st!=='dead'&&hyp(z.x-n.x,z.z-n.z)<2.1&&Math.abs(z.y-n.y)<1){hurtZ(z,n.d,{how:'zap',at:[z.x,z.y+.6,z.z],pts:0});if(z.st!=='dead'&&!z.boss)z.stag=Math.max(z.stag,.3)}}}
+    S.pools=S.pools.filter(n=>n.t>0)
     S.rk=S.rk.filter(n=>n.t>0)
     // train
     {const T=S.train;T.t-=dt
       if(T.ph==='idle'&&!T.want&&S.zs.some(z=>z.boss==='driver'&&z.st!=='dead'))T.t=Math.max(T.t,6)
-      if(T.ph==='idle'&&(T.t<=0||T.want)){T.ph='warn';T.stop=T.want;T.want=null;T.t=T.stop?5:6.2;T.dir=rnd()<.5?1:-1;T.left=0;E('warn',{dir:T.dir,stop:!!T.stop})}
+      if(T.ph==='idle'&&(T.t<=0||T.want)){T.ph='warn';T.dir=rnd()<.5?1:-1;const k=T.want;T.want=null;T.spk=k?.spk?1:0;T.stop=k&&!k.spk?k:null;T.t=T.spk?Math.max(.3,SPK.on-.1-(TRAIN.from+T.dir*k.x)/TV):T.stop?5:6.2;T.left=0;E('warn',{dir:T.dir,stop:!!T.stop})}
       else if(T.ph==='warn'&&T.t<=0){T.ph='pass';T.x=-TRAIN.from;T.v=TV;E('train',{dir:T.dir,stop:!!T.stop})}
       // the driver's train: stands at the platform with its doors open
       if(T.ph==='stop'){const Q=T.stop,a=T.age=(T.age||0)+dt;if(a>.9&&!T.open){T.open=1;E('doors',{side:T.side})}
         if(T.open&&a>1.3&&Q.who){Q.who=0;const z=spawn('driver');z.trains=2;z.ccd=22;step_(z,T.dir*18);E('boss',{z})}
-        if(T.open&&Q.n>0&&a>(T.next||1.7)){T.next=a+.42;if(S.zs.reduce((q,z)=>q+(z.st!=='dead'),0)<24){Q.n--;const d=DOORS.filter(x=>x!==T.dir*18);step_(spawn(),d[(Q.n*3)%d.length]+(rnd()-.5)*.4)}else if(a>9)Q.n=0}
+        if(T.open&&Q.n>0&&a>(T.next||1.7)){T.next=a+.42;if(S.zs.reduce((q,z)=>q+(z.st!=='dead'),0)<ALIVE(S.round)){Q.n--;const d=DOORS.filter(x=>x!==T.dir*18);step_(spawn(),d[(Q.n*3)%d.length]+(rnd()-.5)*.4)}else if(a>9)Q.n=0}
         if(a>7&&Q.n<=0&&!Q.who){T.ph='pass';T.left=1;T.v=0;T.open=0;E('depart',{dir:T.dir})}}
       if(T.ph==='pass'){if(T.stop&&!T.left){T.v=Math.min(TV,Math.sqrt(Math.max(0,10.4*(25-T.x)))+.3);if(T.x>=24.9){T.x=25;T.v=0;T.ph='stop';T.age=0;T.next=0;T.open=0;T.side=P.y>2||P.z>0?1:-1;for(const o of[P,...S.zs])if(Math.abs(o.z)<1.85&&o.y<-.15&&o.st!=='dead'){o.z=(o.z>0?1:-1)*1.95}park(1);E('stopped',{dir:T.dir})}}else if(T.left){T.v=Math.min(TV,T.v+6.5*dt);if(tbox&&T.v>2)park(0)}else T.v=TV
         T.x+=T.v*dt;const a=T.dir*T.x,b=T.dir*(T.x-TL),lo=Math.min(a,b)-.3,hi=Math.max(a,b)+.3,on=o=>T.v>2&&o.x>lo&&o.x<hi&&Math.abs(o.z)<1.8&&o.y<-.15
-        for(const z of S.zs)if(z.st!=='dead'&&on(z)){z.hp=0;kill(z,'train',[T.dir,.3,z.z>0?.4:-.4])}
+        for(const z of S.zs)if(z.st!=='dead'&&on(z)){z.hp=0;kill(z,'train',[T.dir,.3,z.z>0?.4:-.4],T.spk)}
         if(on(P)&&P.down<=0&&!(P.safe>0)){hurtP(999,{x:P.x-T.dir,z:P.z,train:1});if(!S.over){P.z=P.z>0?3:-3;P.y=0;P.vy=0}}
         for(const n of S.nades)if(on(n))n.t=0
         if(T.x>12&&S.box.st==='gone'){let n;do n=rnd()*M.boxes.length|0;while(n===S.box.at||(n===1&&!S.zones.hall)||(n===2&&!S.zones.depot)||(n===4&&!S.zones.power));S.box={at:n,st:'closed',t:0,uses:0,gun:null};E('boxback',{at:n})}
         if(T.x-TL>TRAIN.from){T.ph='idle';T.t=34+rnd()*30;T.x=-999;T.stop=null;T.left=0;E('trainout')}}}
     // machines
-    {const b=S.box;if(b.st==='spin'&&(b.t-=dt)<=0){if(b.lost){b.st='lost';b.t=2.6;P.pts+=950;E('lost')}else{b.st='ready';b.t=11;E('boxready')}}else if(b.st==='ready'&&(b.t-=dt)<=0){b.st='closed';E('boxshut')}else if(b.st==='lost'&&(b.t-=dt)<=0){b.st='gone';soon()}
+    {const b=S.box;if(b.st==='spin'&&(b.t-=dt)<=0){if(b.lost){b.st='lost';b.t=2.6;P.pts+=950;E('lost')}else{b.st='ready';b.t=11;E('boxready')}}else if(b.st==='ready'&&(b.t-=dt)<=0){b.st='closed';E('boxshut')}else if(b.st==='shut'&&(b.t-=dt)<=0)b.st='closed';else if(b.st==='lost'&&(b.t-=dt)<=0){b.st='gone';soon()}
       if(b.st==='gone')soon()
       const q=S.punch;if(q.st==='work'&&(q.t-=dt)<=0){q.st='ready';q.gun.up++;q.gun.mag=mag(q.gun);q.gun.res=res(q.gun);E('punched')}
       const t=S.trap;if(t.on>0){t.on-=dt;if(t.on<=0){t.cd=22;E('trapoff')}const c=M.trap;for(const z of S.zs)if(z.st!=='dead'&&Math.abs(z.x-c.x)<.55&&z.z>c.z0-.2&&z.z<c.z1+.2&&Math.abs(z.y-c.y)<1){if(z.boss)hurtZ(z,z.max*dt*.3,{how:'zap',at:[z.x,z.y+1.2,z.z],pts:0});else{E('fry',{z});kill(z,'trap',[0,.2,0])}}
@@ -313,18 +361,24 @@ export function make(M,seed=1){
     // drops
     S.insta=Math.max(0,S.insta-dt);S.double=Math.max(0,S.double-dt)
     for(const d of S.drops){d.t-=dt;if(hyp(d.x-P.x,d.z-P.z)<1.1&&Math.abs(d.y-P.y)<1.4&&live){d.t=-1;E('got',{kind:d.kind})
-      if(d.kind==='max'){for(const g of P.guns)if(g)g.res=res(g),g.mag=mag(g);P.nades=4}else if(d.kind==='insta')S.insta=30;else if(d.kind==='double')S.double=30;else{for(const z of S.zs)if(z.st!=='dead'){if(z.boss)hurtZ(z,z.max*.4,{how:'boom',at:[z.x,z.y+1,z.z],pts:0});else kill(z,'nuke',[0,.4,0])}give(400)}}}
+      if(d.kind==='max'){for(const g of P.guns)if(g)g.res=res(g),g.mag=mag(g);P.nades=4}else if(d.kind==='insta')S.insta=30;else if(d.kind==='double')S.double=30;else{S.nk={id:++S.id,t:0,x:P.x,y:P.y,z:P.z};if(S.zs.some(z=>z.boss&&z.st!=='dead'))E('nukeboss');for(const z of S.zs)if(z.st!=='dead')z.nk=S.nk.id;give(400)}}}
     S.drops=S.drops.filter(d=>d.t>0)
+    // the nuke rolls out from you and drops them as it goes
+    if(S.nk){const n=S.nk;n.t+=dt;const r=n.t*34;for(const z of S.zs)if(z.nk===n.id&&(n.t>1.5||hyp(z.x-n.x,z.z-n.z)<r)){z.nk=0;if(z.st==='dead'||z.st==='gone')continue;const d=hyp(z.x-n.x,z.z-n.z)||1;if(z.boss)hurtZ(z,z.max*.4,{how:'boom',at:[z.x,z.y+1,z.z],pts:0});else kill(z,'nuke',[(z.x-n.x)/d*.7,.4,(z.z-n.z)/d*.7])}if(n.t>1.5)S.nk=null}
+    if(S.spk&&(S.spk.on-=dt)<=0){E('spkoff',{x:S.spk.x,y:S.spk.y,z:S.spk.z});S.spk=null}
     // rounds
+    if(I.skip&&S.wait>1.5&&S.round>0)S.wait=1.2;I.skip=0
     if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.round++;S.skip=0;S.left=COUNT(S.round);S.bossQ=S.round%5===0?LINEUP[Math.min(S.round/5,LINEUP.length)-1].slice():[];S.bossLeft=S.bossQ.length;S.dropN=0;S.spT=1;P.boardPts=0;P.nades=Math.min(4,P.nades+(S.round>1?2:0));S.packAt=S.round>=PACK.from&&rnd()<PACK.odds?COUNT(S.round)*(.35+rnd()*.4)|0:0;E('round',{n:S.round,boss:S.bossLeft>0,who:S.bossQ[0]})}}
-    else{const alive=S.zs.reduce((a,z)=>a+(z.st!=='dead'),0);if((S.left>0||S.bossLeft>0)&&alive<Math.min(24,8+S.round*2)&&(S.spT-=dt)<=0){S.spT=Math.max(.2,2.1*.93**S.round);if(S.bossLeft>0&&S.left<COUNT(S.round)*.6){const b=S.bossQ.shift();if(b==='driver'){if(S.train.want||S.train.stop)S.bossQ.push(b);else{S.bossLeft--;S.train.want={who:1,n:6}}}else{S.bossLeft--;const z=spawn(b);E('boss',{z})}}else if(S.packAt&&S.left<=S.packAt&&S.left>=PACK.n&&alive<20){S.packAt=0;S.left-=PACK.n;pack()}
-      else if(S.left>0){S.left--;let role=null;for(const k in ROLES){const q=ROLES[k];if(S.round>=q.from&&S.zs.reduce((a,z)=>a+(z.role===k&&z.st!=='dead'),0)<q.max&&rnd()<q.odds){role=k;break}}spawn(false,role)}}
-      if(!S.left&&!S.bossLeft&&!alive&&!S.train.want&&!(S.train.stop&&!S.train.left)){S.wait=9;E('clear',{n:S.round})}}
+    else{const alive=S.zs.reduce((a,z)=>a+(z.st!=='dead'),0);if((S.left>0||S.bossLeft>0)&&alive<ALIVE(S.round)&&!S.nk&&(S.spT-=dt)<=0){S.spT=Math.max(.2,2.1*.93**S.round);if(S.bossLeft>0&&S.left<COUNT(S.round)*.6){const b=S.bossQ.shift();if(b==='driver'){if(S.train.want||S.train.stop)S.bossQ.push(b);else{S.bossLeft--;S.train.want={who:1,n:6}}}else{S.bossLeft--;const z=spawn(b);E('boss',{z})}}else if(S.packAt&&S.left<=S.packAt&&S.left>=PACK.n&&alive<=ALIVE(S.round)-PACK.n){S.packAt=0;S.left-=PACK.n;pack()}
+      else if(S.left>0){S.left--;let role=null;for(const k in ROLES){const q=ROLES[k];if(S.round>=q.from&&S.zs.reduce((a,z)=>a+(z.role===k&&z.st!=='dead'),0)<q.max&&(!q.gap||(S.round%5&&S.round-S.inspR>=q.gap))&&rnd()<q.odds){role=k;if(q.gap)S.inspR=S.round;break}}spawn(false,role)}}
+      if(!S.left&&!S.bossLeft&&!alive&&!S.train.want&&!(S.train.stop&&!S.train.left)){S.wait=S.round%5?9:REST;S.rest=S.wait>10;E('clear',{n:S.round,rest:S.rest})}}
     if((flowT-=dt)<=0){flowT=.22;flow()}
     for(const z of S.zs)zstep(z,dt)
     const Z=S.zs;for(let i=0;i<Z.length;i++){const a=Z[i];if(a.st!=='walk'&&a.st!=='hit')continue;for(let j=i+1;j<Z.length;j++){const b=Z[j];if((b.st!=='walk'&&b.st!=='hit')||Math.abs(a.y-b.y)>.8)continue;const dx=b.x-a.x,dz=b.z-a.z,r=(a.boss||b.boss)?.85:.56,q=dx*dx+dz*dz;if(q<r*r&&q>1e-6){const d=Math.sqrt(q),m=(r-d)*.3/d;slide(a,-dx*m,-dz*m,.2,.3);slide(b,dx*m,dz*m,.2,.3)}}}
     S.zs=S.zs.filter(z=>z.st!=='gone'&&(z.st!=='dead'||z.t<9))}
   function zstep(z,dt){z.t=z.st==='dead'?z.t+dt:z.t;if(z.st==='dead')return
+    if(z.burn>0){z.burn-=dt;z.hp-=z.bd*dt;if(z.hp<=0){if(z.role==='seller')blow(z);else kill(z,'fire',[0,.2,0]);return}if(z.burn<=0)z.bd=0}
+    if(z.kt>0){z.kt-=dt;if(z.st==='walk'){slide(z,z.kx*dt,z.kz*dt,.22,.42);ground(z,dt)}}
     z.cd-=dt;const dx=P.x-z.x,dz=P.z-z.z,d=hyp(dx,dz)
     if(z.stag>0){z.stag-=dt;z.vel=0;if(z.stag>0&&z.st!=='vault'&&z.st!=='climb'){head(z);return}}
     if(z.st==='out'){const w=S.win[z.win],W=M.windows[z.win];z.vel=0
@@ -346,17 +400,22 @@ export function make(M,seed=1){
         slide(z,z.dx*dv*dt,z.dz*dv*dt,.42,.5);z.vel=dv;const hitW=hyp(z.x-bx,z.z-bz)<dv*dt*.35;ground(z,dt);if(d<(GT?1.6:1.35)&&Math.abs((P.base??P.y)-z.y)<.9){hurtP(GT?50:60,z);if(GT){P.vx+=z.dx*11;P.vz+=z.dz*11}z.dash=0;z.rest=1.3}else if(z.dash<=0||hitW){z.dash=0;z.rest=hitW?3:1.9;if(hitW)E('crash',{z})}head(z);return}
       if(z.cd<=0&&d>(GT?5.5:4.5)&&d<16&&!(GT&&P.st>1)&&Math.abs((P.base??P.y)-z.y)<1.4&&see(z.x,z.y+1.2,z.z,P.x,P.y+1.2,P.z,1)){z.cd=7;z.wind=1.0;E('roar',{z});head(z);return}}
     // the inspector hangs back and blows his whistle while there are others to send
-    if(z.role==='inspector'&&P.down<=0){z.wcd-=dt;const vis=d<20&&Math.abs((P.base??P.y)-z.y)<3.5&&see(z.x,z.y+1.5,z.z,P.x,P.y+1.4,P.z,1)
-      if(z.inh>0){z.inh-=dt;z.vel=0;turn(z,Math.atan2(dx,dz),dt*6);if(z.inh<=0){z.wcd=9;z.blew=.9;for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st!=='dead'&&hyp(q.x-z.x,q.z-z.z)<22)q.rush=S.t+6;E('whistle',{z})}head(z);return}
+    const K=S.spk&&!z.boss&&!z.flee?S.spk:null,lc=K?near(z.x,z.z,z.y):-1,lu=lc>=0&&lure[lc]<SPK.far
+    if(lu)z.inh=0
+    if(z.role==='inspector'&&P.down<=0&&!z.done&&!lu){z.wcd-=dt;const vis=d<20&&Math.abs((P.base??P.y)-z.y)<3.5&&see(z.x,z.y+1.5,z.z,P.x,P.y+1.4,P.z,1)
+      if(z.inh>0){z.inh-=dt;z.vel=0;turn(z,Math.atan2(dx,dz),dt*6);if(z.inh<=0){z.inh=0;z.wcd=15;z.blew=.9;if(--z.blows<1)calm(z);for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st!=='dead'&&hyp(q.x-z.x,q.z-z.z)<22)q.rush=S.t+4;E('whistle',{z,more:z.blows>0})}head(z);return}
       if(z.blew>0){z.blew-=dt;z.vel=0;head(z);return}
       const pals=S.zs.reduce((a,q)=>a+(q!==z&&!q.boss&&q.st!=='dead'&&q.st!=='out'&&hyp(q.x-z.x,q.z-z.z)<22),0)
-      if(vis&&pals>1){if(z.wcd<=0){z.inh=1.5;E('inhale',{z});head(z);return}if(d<9&&d>2.2){z.vel=0;turn(z,Math.atan2(dx,dz),dt*5);head(z);return}}}
+      if(vis&&pals>1){if(z.wcd<=0){z.inh=2.5;for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st==='walk'&&hyp(q.x-z.x,q.z-z.z)<10&&Math.abs(q.y-z.y)<2.5)q.gz=z;E('inhale',{z});head(z);return}if(d<9&&d>2.2){z.vel=0;turn(z,Math.atan2(dx,dz),dt*5);head(z);return}}}
     // got the points, now gone down the tunnel
     if(z.flee&&Math.abs(z.x)>33&&z.y<-.6){z.st='gone';E('escaped',{n:z.loot});return}
     const reach=(z.boss?1.7:1.18)+(P.on?.35:0),py=P.base??P.y
-    if(!z.flee&&d<reach&&Math.abs(py-z.y)<1.1&&P.down<=0){z.vel=0;turn(z,Math.atan2(dx,dz),dt*(z.boss==='gate'?2.4:9));if(z.cd<=0){z.cd=z.boss?1.7:1.15;z.atk=z.boss?.85:.6;z.hitT=z.boss?.5:.36;E('swing',{z})}strike(z,dt,d);head(z);return}
-    strike(z,dt,d)
-    const C=z.flee?away:cost;let tx=P.x,tz=P.z;const c=near(z.x,z.z,z.y);let straight=!z.flee&&d<5&&!P.on&&Math.abs(P.y-z.y)<.4&&see(z.x,z.y+.7,z.z,P.x,P.y+.7,P.z,1)
+    if(!z.flee&&!lu&&d<reach&&Math.abs(py-z.y)<1.1&&P.down<=0){z.vel=0;turn(z,Math.atan2(dx,dz),dt*(z.boss==='gate'?2.4:9));if(z.cd<=0){z.cd=z.boss?1.7:1.15;z.atk=z.boss?.85:.6;z.hitT=z.boss?.5:.36;E('swing',{z})}strike(z,dt,d);head(z);return}
+    if(!lu)strike(z,dt,d);else z.atk=z.hitT=0
+    // everyone near him stops and looks when he breathes in
+    if(z.gz){if(z.gz.inh>0&&z.gz.st!=='dead'&&!lu){z.vel=0;turn(z,Math.atan2(z.gz.x-z.x,z.gz.z-z.z),dt*7);head(z);return}z.gz=null}
+    if(lu&&hyp(K.x-z.x,K.z-z.z)<.95&&Math.abs(K.y-z.y)<.6){z.vel=0;turn(z,Math.atan2(K.x-z.x,K.z-z.z),dt*7);head(z);return}
+    const C=lu?lure:z.flee?away:cost;let tx=lu?K.x:P.x,tz=lu?K.z:P.z;const c=near(z.x,z.z,z.y);let straight=lu?hyp(tx-z.x,tz-z.z)<5&&Math.abs(K.y-z.y)<.4&&see(z.x,z.y+.7,z.z,tx,K.y+.7,tz,1):!z.flee&&d<5&&!P.on&&Math.abs(P.y-z.y)<.4&&see(z.x,z.y+.7,z.z,P.x,P.y+.7,P.z,1)
     if(!straight&&c>=0){let b=c;const look=z.sp>2.5?3:2;for(let n=0;n<look;n++){let q=b,i=b%GX,j=b/GX|0;for(const[a,e]of NB){const ni=i+a,nj=j+e;if(ni<0||nj<0||ni>=GX||nj>=GZ)continue;const m=nj*GX+ni;if(!open[m]||(a&&e&&(!open[j*GX+ni]||!open[nj*GX+i])))continue;if(Math.abs(fl[m]-fl[b])>1.4||(a&&e&&Math.abs(fl[m]-fl[b])>.5))continue;if(C[m]<C[q])q=m}
         if(q===b)break;const up=fl[q]-z.y;if(up>.5){if(n===0||hyp(cx(q)-z.x,cz(q)-z.z)<.85){z.st='climb';z.t=0;z.dur=z.sp>2.8?.75:1.25;z.fx=z.x;z.fz=z.z;z.fy=z.y;z.tx=cx(q);z.tz=cz(q)+Math.sign(cz(q)-z.z)*.3;z.ty=fl[q];z.yaw=Math.atan2(0,cz(q)-z.z);z.vel=0;head(z);return}break}b=q}
       tx=cx(b);tz=cz(b)}
@@ -365,7 +424,7 @@ export function make(M,seed=1){
     slide(z,(ax/al*.75+Math.sin(z.yaw)*.25)*sp*dt,(az/al*.75+Math.cos(z.yaw)*.25)*sp*dt,.22,.42);if(hyp(z.x-bx,z.z-bz)<sp*dt*.2){z.stuck=(z.stuck||0)+dt;if(z.stuck>1.2&&c>=0){z.x+=(cx(c)-z.x)*.5;z.z+=(cz(c)-z.z)*.5;z.stuck=0}}else z.stuck=0
     ground(z,dt);head(z)}
   // the pack waits for whoever falls behind
-  const together=(z,c)=>{let s=0,n=0;for(const q of S.zs)if(q.pack===z.pack&&q.st!=='dead'){const k=near(q.x,q.z);if(k>=0&&cost[k]<1e8){s+=cost[k];n++}}return n>1&&c>=0&&cost[c]<1e8?clamp(1+(cost[c]-s/n)*.22,.55,1.3):1}
+  const together=(z,c)=>{let s=0,n=0;for(const q of S.zs)if(q.pack===z.pack&&q.st!=='dead'){const k=near(q.x,q.z,q.y);if(k>=0&&cost[k]<1e8){s+=cost[k];n++}}return n>1&&c>=0&&cost[c]<1e8?clamp(1+(cost[c]-s/n)*.22,.55,1.3):1}
   const ground=(z,dt)=>{const f=floorAt(z.x,z.z);if(f===null)return;if(f<z.y-.45){z.vy=(z.vy||0)-12*dt;z.y=Math.max(f,z.y+z.vy*dt)}else{z.y+=(f-z.y)*Math.min(1,dt*14);z.vy=0}}
   const turn=(z,a,k)=>{let d=(a-z.yaw)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;z.yaw+=clamp(d,-k,k)}
   function strike(z,dt,d){if(z.atk>0){z.atk-=dt;if(z.hitT>0&&(z.hitT-=dt)<=0){if(z.st==='out'&&S.win[z.win].n)return;if(d<(z.boss?2.2:z.st==='out'?1.9:1.55)+(P.on?.25:0)&&Math.abs((P.base??P.y)-z.y)<1.2){if(S.t<(P.grace||0)&&!z.boss)return;P.grace=S.t+.45;if(z.role==='thief'&&!z.loot&&P.pts>=50&&!z.boss){const n=Math.min(2000,Math.max(50,Math.round(P.pts*.2/10)*10));P.pts-=n;z.loot=n;z.flee=1;z.sp=4.05;E('steal',{n,z});hurtP(8,z)}else hurtP(z.boss?60:35,z)}}}}
@@ -378,10 +437,12 @@ export function make(M,seed=1){
     else if(k==='gun'){const a=Object.keys(GUNS),g=gun(),i=g?a.indexOf(g.id):-1;let n=a[(i+1)%a.length];for(let q=1;q<=a.length;q++){const k=a[(i+q)%a.length];if(!P.guns.some((h,j)=>h&&j!==P.cur&&h.id===k)){n=k;break}}P.guns[P.cur]=newGun(n,g?.up||0);P.rel=P.cool=0;P.sw=P.swMax=.3;E('equip',{gun:gun().id})}
     // for testing only: carry as many as you like
     else if(k==='add'){const a=Object.keys(GUNS),i=a.indexOf(P.guns[P.guns.length-1]?.id);for(let q=1;q<=a.length;q++){const n=a[(i+q)%a.length];if(P.guns.some(g=>g?.id===n)||S.punch.gun?.id===n)continue;const g=newGun(n);if(P.guns[0]===null)P.guns=[g];else P.guns.push(g);P.cur=P.guns.length-1;P.rel=P.cool=0;P.sw=P.swMax=.3;E('equip',{gun:n});E('added',{name:GUNS[n].name,n:P.guns.length});return}E('no')}
-    else if(k==='maxall'){let c=0;for(const g of P.guns)if(g){g.up=2;g.mag=mag(g);g.res=res(g);c++}P.rel=0;E('maxed',{n:c})}
-    else if(k==='up'){const g=gun();if(g){g.up=(g.up+1)%3;g.mag=mag(g);g.res=res(g)}}
+    else if(k==='maxall'){let c=0;const n=FAIR(S.round);for(const g of P.guns)if(g){g.up=n;g.mag=mag(g);g.res=res(g);c++}P.rel=0;E('maxed',{n:c,up:n})}
+    else if(k==='up'){const g=gun();if(g){g.up++;g.mag=mag(g);g.res=res(g)}}
     else if(k==='odd'){const a=[...Object.keys(ROLES),'pack'],n=a[S.oddN=((S.oddN??-1)+1)%a.length];if(S.round<1){S.round=1;S.wait=0;S.left=COUNT(1);S.spT=1;S.bossLeft=0;E('round',{n:1})}if(n==='pack')pack();else{S.met[n]=0;spawn(false,n)}}
+    else if(k==='spk'){P.spk=SPK.max;P.spkT=0;E('gotspk',{n:P.spk})}
+    else if(k==='nuke'){S.drops.push({kind:'nuke',x:P.x,z:P.z,y:P.y,t:26,id:++S.id})}
     else if(k==='boss'){if(S.round<1){S.round=1;S.wait=0;S.left=COUNT(1);S.spT=1;S.bossLeft=0;E('round',{n:1})}const a=Object.keys(BOSS),n=a[S.bossN=((S.bossN??-1)+1)%a.length];if(n==='driver')S.train.want={who:1,n:6};else E('boss',{z:spawn(n)})}}
   // what the crosshair is on, for the red crosshair
   const eyeOn=()=>{const p=P.pitch+P.kp,y=P.yaw+P.ky,c=Math.cos(p),dx=-Math.sin(y)*c,dy=Math.sin(p),dz=-Math.cos(y)*c,b=ballistic(dx,dy,dz);const h=b.hs[0];P.look=h?h.z:null;if(!h||h.shield)return 0;if((GUNS[gun()?.id]?.pen||1)<2&&boards(...eye(),dx,dy,dz,h.t).length)return 0;return h.how==='head'||h.weak||h.tray?2:1}
-  return{S,P,roofAt,step,cheat,eyeOn,eye,refill,boards,coming,GUNS,gun,mag,res,gname,floorAt,ray,see,spread,flow,spawn,cost:(x,z)=>cost[ci(x,z)],away:(x,z)=>away[ci(x,z)],pack,blow,newGun,rnd,M,kill,hurtP,open:(x,z)=>open[ci(x,z)]}}
+  return{S,P,roofAt,step,cheat,eyeOn,eye,refill,boards,coming,GUNS,gun,mag,res,gname,floorAt,ray,see,spread,flow,spawn,cost:(x,z)=>cost[ci(x,z)],away:(x,z)=>away[ci(x,z)],pack,blow,newGun,rnd,M,kill,hurtP,open:(x,z)=>open[ci(x,z)],use,target,talk,boom,drop,lure:(x,z)=>lure[ci(x,z)]}}
