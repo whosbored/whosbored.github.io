@@ -99,10 +99,10 @@ function warm(){const h=[];fx.put(fx.blood,[0,-9,0],[0,1,0],.1);fx.put(fx.holes,
 // ---- menu backdrop
 function menuScene(){core.S.zs.length=0;[[11,6.4,-1.35],[14.5,4.9,-1.75],[8.2,-5.6,-2.2],[17.5,7.2,-1.5]].forEach(([x,z,y],i)=>{const q=core.spawn();Object.assign(q,{st:'walk',x,z,y:0,yaw:y,vel:0,kind:['worker','nurse','suit','guard'][i],h:1.8,boss:0})});core.S.ev.length=0;mobs.clear()}
 // next thing the speaker says, in the language you picked and never the same one twice in a row
-function nextLine(){const l=LINES.filter(n=>snd.b[n]&&n!==W.ll&&(opt.ann>2||n[0]===(opt.ann<2?'a':'e')));return W.ll=l[rnd()*l.length|0]||'speaker'}
+function nextLine(only){const l=LINES.filter(n=>snd.b[n]&&n!==W.ll&&(!only||only.includes(n[2]))&&(opt.ann>2||n[0]===(opt.ann<2?'a':'e')));return W.ll=l[rnd()*l.length|0]||'speaker'}
 const hushB=()=>{try{W.brs?.stop()}catch{}W.brs=null}
 const hushTrain=()=>{try{trainS?.stop()}catch{}trainS=null}
-function start(){hushTrain();core=make(M,rnd()*1e9|0);core.S.nukeGap=opt.nuke;W.nt=9;mobs.clear();fx.clear();powK=0;shake=hurtK=deadT=roll=0;W.pose=null;for(const d of M.doors){const o=W.door[d.id];o.position.y=0;o.scale.y=1;o.visible=true;o.go=0;o.l.forEach(l=>l.visible=true)}W.win.forEach(w=>w.b.forEach(p=>{p.visible=true;p.position.copy(p.home);p.rotation.set(0,0,p.hz)}));W.loose.length=0;for(const m of[W.dl,W.nl]){m.forEach(o=>scene.remove(o));m.clear()}
+function start(){hushTrain();core=make(M,rnd()*1e9|0);core.S.nukeGap=opt.nuke;W.nt=9;W.pa=0;try{W.spn?.stop()}catch{}mobs.clear();fx.clear();powK=0;shake=hurtK=deadT=roll=0;W.pose=null;for(const d of M.doors){const o=W.door[d.id];o.position.y=0;o.scale.y=1;o.visible=true;o.go=0;o.l.forEach(l=>l.visible=true)}W.win.forEach(w=>w.b.forEach(p=>{p.visible=true;p.position.copy(p.home);p.rotation.set(0,0,p.hz)}));W.loose.length=0;for(const m of[W.dl,W.nl]){m.forEach(o=>scene.remove(o));m.clear()}
   W.lever.rotation.x=-.75;$('fly').textContent='';$('dmg').textContent='';shown={};mode='play';snd.start();$('menu').hidden=$('over').hidden=true;$('hud').hidden=false;grab();say('Taht El Ard','Find a gun on the wall. Stay off the tracks.',4)}
 function grab(){const c=$('c');free=false;try{// raw mouse, so windows doesnt bend your aim
     const soft=()=>{const q=c.requestPointerLock();q?.catch?.(()=>{free=true})},p=c.requestPointerLock({unadjustedMovement:true});p?.catch?.(e=>e?.name==='NotSupportedError'?soft():(free=true))}catch{free=true}setTimeout(()=>{if(!document.pointerLockElement)free=true},700)}
@@ -160,11 +160,13 @@ function mapUI(){const on=mode==='play'&&!!on1('map'),e=$('map');if(e.hidden===o
   const d=Math.min(2,devicePixelRatio||1),w=Math.min(innerWidth*.96,1500),h=innerHeight*.93;if(e.width!==(w*d|0)||e.height!==(h*d|0)){e.width=w*d|0;e.height=h*d|0;e.style.width=w+'px';e.style.height=h+'px'}
   const g=e.getContext('2d'),P=core.P;g.setTransform(d,0,0,d,0,0);drawMap(g,w,h,M,core,[P.x,P.z,P.yaw],performance.now()/1000,'',GUNS)}
 // tells a new player what to do next, until its all been done once
-function goal(){const{S,P}=core,c=i=>fmt(M.doors.find(d=>d.id===i).cost);if(mem.goal){put('goal','');return}
+function goal(){const{S,P}=core,c=i=>fmt(M.doors.find(d=>d.id===i).cost);if(mem.goal){put('goal',mem.sp?'':P.spk?`${kname(KB.spk)} throws your speaker. Best on the tracks`:P.pts>=SPK.cost?'You can afford a station speaker in the ticket hall. Zombies run to it':'');return}
   const a=!S.power?roomOpen(M,S,'power')?'Turn on the power, the switch is in the power room':`Next: open the power room across the tracks, ${c('d3')}`:!roomOpen(M,S,'hall')?`Next: open the stairs to the ticket hall, ${c('d1')}`:!Object.values(P.perks).some(Boolean)?'Next: buy a drink at the juice kiosk in the ticket hall':''
   if(!a){if(!S.cheat){mem.goal=1;save()}put('goal','');return}put('goal',`${a}. Hold ${kname(KB.map)} for the map, it slows time`)}
 function hud(dt){const{S,P}=core,g=core.gun();msgT-=dt;if(msgT<0)$('msg').style.opacity=0
   goal()
+  // the station speakers wake up with the power, so everyone hears them once. not the lines about a train coming
+  if(W.pa>0&&(W.pa-=dt)<=0){try{W.spn?.stop()}catch{}W.spn=snd.play(nextLine('478'),{vol:1.1,wet:.6,vary:0});if(!mem.sp)say('The station speakers are back',`Buy one in the ticket hall for ${fmt(SPK.cost)}. Zombies run to it, so throw it on the tracks`,5.5)}
   // never opened the map yet, so tell them in the first quiet moment
   if(!mem.mo&&S.round>0&&S.wait>0&&S.wait<7&&!shown.slow&&msgT<0){shown.slow=1;say(`Hold ${kname(KB.map)} to slow down time`,'It opens the station map, and everything slows while you look',4)}
   if(!S.power&&P.y>2.8&&!shown.dark&&msgT<0){shown.dark=1;say('The lights are out','Find the power switch. Its room is across the tracks',4)}
@@ -208,7 +210,7 @@ const at=z=>[z.x,z.y+1.5,z.z];function on(e){const{S,P}=core,k=e.k
   else if(k==='back')snd.play('r_shell',{vol:.8,rate:1.35})
   else if(k==='gotspk'){snd.play('got',{vol:.6});say('Station speaker',`${kname(KB.spk)} throws it. They run to it for ${SPK.on} seconds`,3)}
   else if(k==='nospk'){snd.play('no',{vol:.5});if(e.t)say('Speaker not ready',`${Math.ceil(e.t)} seconds left`,1.4);else say('No speaker',`Sold in the ticket hall for ${fmt(SPK.cost)}`,2.2)}
-  else if(k==='spkon'){try{W.spn?.stop()}catch{}W.spn=snd.play(nextLine(),{at:[e.x,e.y+.5,e.z],vol:2.6,ref:10,wet:.7,vary:0});say(e.rail&&!e.busy?'A train is coming for them':'Speaker is on',e.rail?e.busy?'A train is already on its way':'Stay off the tracks':`They run to it for ${SPK.on} seconds`,2.2)}
+  else if(k==='spkon'){if(!mem.sp){mem.sp=1;save()}try{W.spn?.stop()}catch{}W.spn=snd.play(nextLine(),{at:[e.x,e.y+.5,e.z],vol:2.6,ref:10,wet:.7,vary:0});say(e.rail&&!e.busy?'A train is coming for them':'Speaker is on',e.rail?e.busy?'A train is already on its way':'Stay off the tracks':`They run to it for ${SPK.on} seconds`,2.2)}
   else if(k==='spkoff')snd.play('powerdn',{at:[e.x,e.y+.3,e.z],vol:.8,ref:5,rate:1.4})
   else if(k==='pack'){snd.play('pack',{vol:.9});say('Rush hour',`Five at once from the ${(e.dir*Math.cos(P.yaw)>0)?'right':'left'} tunnel`,2.6)}
   else if(k==='tray'){for(let i=0;i<3;i++)setTimeout(()=>{fx.party([e.x+(rnd()-.5)*2,e.y+rnd()*1.2,e.z+(rnd()-.5)*2]);snd.play('party',{at:[e.x,e.y,e.z],vol:.9,ref:7,rate:.9+rnd()*.4})},120+i*190)}
@@ -243,7 +245,7 @@ const at=z=>[z.x,z.y+1.5,z.z];function on(e){const{S,P}=core,k=e.k
   else if(k==='box'){snd.play('box',{vol:.8});snd.play('door1',{vol:.6})}else if(k==='boxready')snd.play('ready',{vol:.7});else if(k==='boxshut')snd.play('door1',{vol:.5});else if(k==='lost'){snd.play('no',{vol:.8});snd.play('z_scream',{vol:.35,rate:1.4});say('Lost luggage','Money back. The next train takes the box somewhere else.',4)}else if(k==='boxback'){snd.play('coin',{vol:.6});say('The Mystery Box moved','Look for the golden light')}
   else if(k==='buy')snd.play('buy',{vol:.7});else if(k==='perk'){snd.play('drink',{vol:1});snd.play('got',{vol:.6,delay:.5});flash=.28;post.fin.uniforms.tint.value.set(PERKS[e.p].c);say(PERKS[e.p].name,PERKS[e.p].say,3.6)}
   else if(k==='heat'){snd.play('r_in',{vol:.8});snd.play('got',{vol:.7,delay:.2});say('Heat scope',`${kname(KB.heat)} turns it on and off`,3)}
-  else if(k==='power'){snd.play('stamp',{vol:.9});snd.play('power',{vol:.9,delay:.3});powK=.0001;shake=.4;say('Power is on','The juice kiosk, Punch-a-Ticket and the gate work now',4)}
+  else if(k==='power'){snd.play('stamp',{vol:.9});snd.play('power',{vol:.9,delay:.3});powK=.0001;shake=.4;W.pa=4.3;say('Power is on','The juice kiosk, Punch-a-Ticket and the gate work now',4)}
   else if(k==='punch'){snd.play('punch',{vol:.9});snd.play('punch',{vol:.8,delay:1.1});snd.play('stamp',{vol:1,delay:2.6})}else if(k==='punched'){snd.play('ready',{vol:.8});fx.spark([4,1.3,-20.1],[0,.5,1],24,1.2)}
   else if(k==='trap'){snd.play('spark',{vol:.8});snd.play('power',{vol:.5})}else if(k==='trapoff')snd.play('powerdn',{vol:.6});else if(k==='fry'){snd.play('spark',{at:at(e.z),vol:1});fx.spark(at(e.z),[0,1,0],14,1.3)}
   else if(k==='warn'){snd.play('horn',{at:[-e.dir*40,1,0],vol:1.5,ref:16,wet:.8,vary:0});snd.play('rumble',{vol:.7,wet:.2})}
