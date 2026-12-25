@@ -18,7 +18,7 @@ const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
 async function boot(){
   r=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.autoClear=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.info.autoReset=false
-  M=await fetch('map.json?8').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
+  M=await fetch('map.json?9').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
   const kinds=['suit','worker','nurse','elder','woman','guard','brute']
   const[,st,props,guns,arms,arms2,zg,zt]=await Promise.all([load(tl,()=>{}),glb('station'),glb('props'),glb('guns'),glb('arms'),glb('arms2'),Promise.all(kinds.map(glb)),Promise.all(kinds.map(tx))])
   $('lt').textContent='Turning the lights off...';await new Promise(q=>setTimeout(q,30))
@@ -63,7 +63,7 @@ function furnish(){
   {const[x,y,z]=SPK.at,sh=new T.Mesh(new T.BoxGeometry(1.05,.045,.34),mat('wood','d')||mat('black','d'));sh.castShadow=sh.receiveShadow=true;add(sh,x,y+1.10,z+.17);for(const[i,r]of[[-.27,.25],[.27,-.2]])add(W.mkSpk(),x+i,y+1.125,z+.17,r);{const l=label([['Station speaker',62],['Throw it, they run to it',38],[SPK.cost.toLocaleString('en-US'),70,'#ffd66b']],.95,.55,{glow:.55,bg:'#101c2a'});l.material.color.setScalar(.22);add(l,x,y+1.83,z+.03)}}
   W.punch=add(W.p('punch'),4,0,-20.6);W.pg=new T.Group;add(W.pg,4,1.3,-20.0)
   add(W.p('lever_box'),M.power[0],M.power[1],-18.9);W.lever=add(W.p('lever'),M.power[0],M.power[1],-18.86);W.lever.rotation.x=-.75
-  const pl=label([['Power',90]],.5,.2,{bg:'#e2b714',fg:'#141414',glow:.45});add(pl,M.power[0],M.power[1]+.62,-18.94)
+  const pl=label([['Electricity',90]],.5,.2,{bg:'#e2b714',fg:'#141414',glow:.45});add(pl,M.power[0],M.power[1]+.62,-18.94)
   // the heat scope on the workbench
   {const g=W.hs=new T.Group,S=(r0,r1,l,x,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r0,r1,l,20),m);o.rotation.z=1.57;o.position.x=x;o.castShadow=true;g.add(o)},d=mat('black','d'),s=mat('steel','d');S(.034,.034,.20,0,d);S(.052,.036,.06,.12,d);S(.036,.044,.05,-.11,d);S(.018,.018,.03,0,s);const k=new T.Mesh(new T.CylinderGeometry(.014,.014,.06,14),s);k.position.y=.05;g.add(k);const b=new T.Mesh(new T.BoxGeometry(.16,.07,.06),d);b.position.y=-.06;g.add(b);const e=new T.Mesh(new T.CircleGeometry(.045,22),new T.MeshBasicMaterial({color:new T.Color(3.2,1.0,.12)}));e.rotation.y=1.57;e.position.x=.151;g.add(e);g.scale.setScalar(1.35);add(g,-.3,1.075,-20.35,-.9);add(label([['Heat scope',58],['Fits the Saqr sniper',38],[HEAT.toLocaleString('en-US'),62,'#ffd66b']],.86,.50,{glow:.35,bg:'#2a1408'}),-.3,2.25,-20.94)}
   // the station map on the walls
@@ -154,7 +154,7 @@ function ui(){
   $('ss').value=opt.sens;$('as').value=opt.asens;$('fv').value=opt.fov;$('br').value=opt.bright;$('vo').value=opt.vol;const on=(i,k)=>$(i).oninput=e=>{opt[k]=+e.target.value;if(k==='vol')snd.setVol(opt.vol);sync()};on('ss','sens');on('as','asens');on('fv','fov');on('br','bright');on('vo','vol');snd.vol=opt.vol
   document.querySelectorAll('#gq button').forEach(b=>b.onclick=()=>{opt.q=+b.dataset.q;scale=1;resize();sync()});document.querySelectorAll('#ga button').forEach(b=>b.onclick=()=>{opt.hold=+b.dataset.a;sync()});for(const[i,k]of TG)document.querySelectorAll(`#${i} button`).forEach(b=>b.onclick=()=>{opt[k]=+b.dataset.v;sync()});for(const c in CH){const b=document.createElement('b'),d=document.createElement('div');b.textContent=c[5]&&c[0]==='D'?c[5]:kname(c);d.append(b,CH[c][1]);$('ch').append(d)}sync();best()}
 // ---- test keys
-const CH={Digit0:['money','+10,000'],Digit9:['round','Next round'],Digit8:['god','Can not die'],Digit7:['open','Open all + power'],Digit6:['gun','Next gun'],Digit5:['up','Upgrade gun'],Digit4:['boss','Boss'],Digit3:['odd','Special zombie'],Minus:['add','Add a gun'],Equal:['maxall','Fair gun level for this round'],BracketLeft:['spk','Endless speakers'],BracketRight:['nuke','Nuke']}
+const CH={Digit0:['money','+10,000'],Digit9:['round','Next round'],Digit8:['god','Can not die'],Digit7:['open','Open all + electricity'],Digit6:['gun','Next gun'],Digit5:['up','Upgrade gun'],Digit4:['boss','Boss'],Digit3:['odd','Special zombie'],Minus:['add','Add a gun'],Equal:['maxall','Fair gun level for this round'],BracketLeft:['spk','Endless speakers'],BracketRight:['nuke','Nuke']}
 const AT={helwan:'pistol',magnum:'pistol',portsaid:'pistol',hakim:'rifle',saqr:'rifle',rashid:'rifle',karnak:'rifle',misr:'rifle',pump:'shell',abdeen:'shell',aswan:'belt',sarookh:'rocket',thirdrail:'batt'}
 // ---- hud
 let shown={},msgT=0;const put=(i,v)=>{if(shown[i]!==v){shown[i]=v;$(i).textContent=v}},fmt=n=>n.toLocaleString('en-US')
@@ -165,7 +165,7 @@ function mapUI(){const on=mode==='play'&&!!on1('map'),e=$('map');if(e.hidden===o
   const g=e.getContext('2d'),P=core.P;g.setTransform(d,0,0,d,0,0);drawMap(g,w,h,M,core,[P.x,P.z,P.yaw],performance.now()/1000,'',GUNS)}
 // tells a new player what to do next, until its all been done once
 function goal(){const{S,P}=core,c=i=>fmt(M.doors.find(d=>d.id===i).cost);if(mem.goal){put('goal',mem.sp?'':P.spk?`${kname(KB.spk)} throws your speaker. Best on the tracks`:P.pts>=SPK.cost?'You can afford a station speaker in the ticket hall. Zombies run to it':'');return}
-  const a=!S.power?roomOpen(M,S,'power')?'Turn on the power, the switch is in the power room':`Next: open the power room across the tracks, ${c('d3')}`:!roomOpen(M,S,'hall')?`Next: open the stairs to the ticket hall, ${c('d1')}`:!Object.values(P.perks).some(Boolean)?'Next: buy a drink at the juice kiosk in the ticket hall':''
+  const a=!S.power?roomOpen(M,S,'power')?'Turn on the electricity, the switch is in the electrical room':`Next: open the electrical room across the tracks, ${c('d3')}`:!roomOpen(M,S,'hall')?`Next: open the stairs to the ticket hall, ${c('d1')}`:!Object.values(P.perks).some(Boolean)?'Next: buy a drink at the juice kiosk in the ticket hall':''
   if(!a){if(!S.cheat){mem.goal=1;save()}put('goal','');return}put('goal',`${a}. Hold ${kname(KB.map)} for the map, it slows time`)}
 function hud(dt){const{S,P}=core,g=core.gun();msgT-=dt;if(msgT<0)$('msg').style.opacity=0
   goal()
@@ -173,7 +173,7 @@ function hud(dt){const{S,P}=core,g=core.gun();msgT-=dt;if(msgT<0)$('msg').style.
   if(W.pa>0&&(W.pa-=dt)<=0){try{W.spn?.stop()}catch{}W.spn=snd.play(nextLine('478'),{vol:1.1,wet:.6,vary:0});if(!mem.sp)say('The station speakers are back',`Buy one in the ticket hall for ${fmt(SPK.cost)}. Zombies run to it, so throw it on the tracks`,5.5)}
   // never opened the map yet, so tell them in the first quiet moment
   if(!mem.mo&&S.round>0&&S.wait>0&&S.wait<7&&!shown.slow&&msgT<0){shown.slow=1;say(`Hold ${kname(KB.map)} to slow down time`,'It opens the station map, and everything slows while you look',4)}
-  if(!S.power&&P.y>2.8&&!shown.dark&&msgT<0){shown.dark=1;say('The lights are out','Find the power switch. Its room is across the tracks',4)}
+  if(!S.power&&P.y>2.8&&!shown.dark&&msgT<0){shown.dark=1;say('The lights are out','Find the electricity switch. Its room is across the tracks',4)}
   put('hpn',`${Math.ceil(P.hp)}`);if(shown.mx!==P.max){shown.mx=P.max;const s=document.createElement('small');$('hpn').append(' ')}$('hpb').style.transform=`scaleX(${P.hp/P.max})`;$('life').style.width=P.max>100?'380px':'290px';$('stb').style.transform=`scaleX(${P.stam})`
   put('rn',S.round||'');put('rl',S.round?(S.wait>0?`Next round in ${Math.ceil(S.wait)}. ${kname(KB.skip)} skips`:`${S.left+(S.bossLeft||0)+S.zs.filter(z=>z.st!=='dead').length} left`):'');put('pts',fmt(P.pts));put('am',g?String(g.mag):'-');if(g&&shown.rs!==g.mag+'/'+g.res){shown.rs=g.mag+'/'+g.res;const s=document.createElement('small');s.textContent=' / '+g.res;$('am').textContent=g.mag;$('am').append(s);$('am').style.color=g.mag<=Math.ceil(core.mag(g)*.25)?'#ff7a66':''}
   put('stn',P.st===1?'Crouched':P.st===2?'Prone':'');put('gn',g?core.gname(g):'Your gun is in the machine');put('nd',`Grenades: ${P.nades}`+(P.spk?`\nSpeakers: ${P.spk} (${P.spkT>0?'ready in '+Math.ceil(P.spkT):kname(KB.spk)})`:''));put('ht',P.heat&&g?.id==='saqr'?`Heat scope ${P.heatOn?'on':'off'} (${kname(KB.heat)})`:'')
@@ -249,7 +249,7 @@ const at=z=>[z.x,z.y+1.5,z.z];function on(e){const{S,P}=core,k=e.k
   else if(k==='box'){snd.play('box',{vol:.8});snd.play('door1',{vol:.6})}else if(k==='boxready')snd.play('ready',{vol:.7});else if(k==='boxshut')snd.play('door1',{vol:.5});else if(k==='lost'){snd.play('no',{vol:.8});snd.play('z_scream',{vol:.35,rate:1.4});say('Lost luggage','Money back. The next train takes the box somewhere else.',4)}else if(k==='boxback'){snd.play('coin',{vol:.6});say('The Mystery Box moved','Look for the golden light')}
   else if(k==='buy')snd.play('buy',{vol:.7});else if(k==='perk'){snd.play('drink',{vol:1});snd.play('got',{vol:.6,delay:.5});flash=.28;post.fin.uniforms.tint.value.set(PERKS[e.p].c);say(PERKS[e.p].name,PERKS[e.p].say,3.6)}
   else if(k==='heat'){snd.play('r_in',{vol:.8});snd.play('got',{vol:.7,delay:.2});say('Heat scope',`${kname(KB.heat)} turns it on and off`,3)}
-  else if(k==='power'){snd.play('stamp',{vol:.9});snd.play('power',{vol:.9,delay:.3});powK=.0001;shake=.4;W.pa=4.3;say('Power is on','The juice kiosk, Punch-a-Ticket and the gate work now',4)}
+  else if(k==='power'){snd.play('stamp',{vol:.9});snd.play('power',{vol:.9,delay:.3});powK=.0001;shake=.4;W.pa=4.3;say('Electricity is on','The juice kiosk, Punch-a-Ticket and the gate work now',4)}
   else if(k==='punch'){snd.play('punch',{vol:.9});snd.play('punch',{vol:.8,delay:1.1});snd.play('stamp',{vol:1,delay:2.6})}else if(k==='punched'){snd.play('ready',{vol:.8});fx.spark([4,1.3,-20.1],[0,.5,1],24,1.2)}
   else if(k==='trap'){snd.play('spark',{vol:.8});snd.play('power',{vol:.5})}else if(k==='trapoff')snd.play('powerdn',{vol:.6});else if(k==='fry'){snd.play('spark',{at:at(e.z),vol:1});fx.spark(at(e.z),[0,1,0],14,1.3)}
   else if(k==='warn'){snd.play('horn',{at:[-e.dir*40,1,0],vol:1.5,ref:16,wet:.8,vary:0});snd.play('rumble',{vol:.7,wet:.2})}
