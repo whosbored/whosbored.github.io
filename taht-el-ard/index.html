@@ -22,6 +22,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}[hidden]{di
 #hint{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-weight:800;font-size:18px;color:#ffc23a;white-space:nowrap}#hint.no{color:#ff6a58}#lost{font-size:16px;font-weight:700;color:#ff8a78}
 #wa{position:absolute;top:46%;color:#ff5a44;font-weight:900;font-size:22px;padding:0 26px}#wa[hidden]{display:none}#wa.c{transform:translate(-50%,-100%);padding:0 0 26px}#wa.c::before{left:50%;top:auto;bottom:-4px;margin:0 0 0 -13px;border-top-color:#ff3a26}#wa.l{left:30px}#wa.r{right:30px}#wa::before{content:'';position:absolute;top:50%;margin-top:-13px;border:13px solid transparent}#wa.l::before{left:-12px;border-right-color:#ff3a26}#wa.r::before{right:-12px;border-left-color:#ff3a26}#nd{white-space:pre-line}
 #warn{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#e2b714;color:#141414;font-weight:900;font-size:22px;padding:4px 20px;text-shadow:none;white-space:nowrap}
+#goal{position:absolute;left:50%;top:52px;transform:translateX(-50%);font-weight:800;font-size:17px;background:#070809c9;padding:2px 14px;white-space:nowrap}#goal:empty{display:none}#map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #pw{position:absolute;left:50%;top:22px;transform:translateX(-50%);display:flex;gap:12px;font-weight:800;font-size:18px}#pw div{background:#0a2a14cc;color:#b9ffc4;padding:3px 14px}
 #dmg{position:absolute;left:50%;top:50%}#dmg i{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;border:7px solid transparent;border-top-color:#e02a1c;transition:opacity .9s}
 #boss{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;font-weight:800;font-size:18px}#boss .bar{height:9px;margin-top:3px}#boss .bar i{background:#ff9a2e}#bot{font-size:17px;color:#ffc861;margin-top:3px}
@@ -48,7 +49,7 @@ button{font:800 20px Cairo,sans-serif;color:var(--sand);background:#ffffff14;bor
 #menu:has(.col:not([hidden])) h1{font-size:40px}#menu:has(.col:not([hidden])) h1 span,#menu:has(.col:not([hidden]))>p{display:none}#menu:has(.col:not([hidden])) .row{margin-top:12px}
 @media(max-height:640px){h1{font-size:54px}.scr p{margin:8px 0 12px}}
 </style>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./core.js":"./core.js?12","./fx.js":"./fx.js?12","./hands.js":"./hands.js?12","./look.js":"./look.js?12","./mobs.js":"./mobs.js?12","./pack.js":"./pack.js?12","./sound.js":"./sound.js?12"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./core.js":"./core.js?13","./fx.js":"./fx.js?13","./hands.js":"./hands.js?13","./map.js":"./map.js?13","./look.js":"./look.js?13","./mobs.js":"./mobs.js?13","./pack.js":"./pack.js?13","./sound.js":"./sound.js?13"}}</script></head><body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
 <div id="bk"></div><div id="lp"><div id="hc"><p></p><div></div></div><div id="ch" hidden></div></div>
@@ -58,7 +59,7 @@ button{font:800 20px Cairo,sans-serif;color:var(--sand);background:#ffffff14;bor
 <div id="msg"></div><div id="ask" hidden></div><div id="fly"></div>
 <div id="life"><div id="perks"></div><div id="stn"></div><div id="hpn"></div><div class="bar"><i id="hpb"></i></div><div class="bar st"><i id="stb"></i></div></div>
 <div id="gun"><div id="lost"></div><div id="pts"></div><div id="am"></div><div id="gn"></div><div id="nd"></div><div id="ht"></div></div>
-</div>
+<div id="goal"></div><canvas id="map" hidden></canvas></div>
 <div id="white"></div>
 <div class="scr" id="load"><h1><span dir="rtl" style="direction:rtl;text-align:left">تحت الأرض</span>Taht El Ard</h1><p class="tv"><b>Test version</b> Not finished yet, so expect bugs.</p><p id="lt">Opening the station...</p><div class="bar"><i id="lb" style="transform:scaleX(0)"></i></div><button id="lhow" style="align-self:flex-start;margin-top:22px">How to play</button></div>
 <div class="scr" id="menu" hidden><h1><span>تحت الأرض</span><b id="mt">Taht El Ard</b></h1><p class="tv"><b>Test version</b> Not finished yet, so expect bugs.</p><p id="mp">The last metro left at 1:07. The station didn't empty.</p>
@@ -73,6 +74,7 @@ button{font:800 20px Cairo,sans-serif;color:var(--sand);background:#ffffff14;bor
 <li><b>Points</b> Hits, kills and boarding up windows pay points. Everything costs points.</li>
 <li><b>Guns</b> Buy them off the walls, or gamble at the Mystery Box under the gold light. The skip key ends the spin, or sends back a gun you don't want.</li>
 <li><b>Doors</b> Open them for more room to run. Find the power room: it turns on the lights and the best machines.</li>
+<li><b>Map</b> Hold <span id="imk">Tab</span> to see where everything is and what it costs. Time slows down while you look.</li>
 <li><b>Machines</b> Drinks at the juice kiosk make you stronger. The tea gets you back up once, and costs double every time. Punch-a-Ticket upgrades your gun as many times as you can pay for. Level III adds a special effect.</li>
 <li><b>Trains</b> When you hear the horn, get off the tracks. The train kills zombies too, so lead them there, or throw a speaker from the ticket hall onto the tracks.</li>
 <li><b>Health</b> Three hits and you die. Get away for a few seconds and you heal. Your own rockets and grenades hurt you up close.</li>
@@ -80,5 +82,5 @@ button{font:800 20px Cairo,sans-serif;color:var(--sand);background:#ffffff14;bor
 </ul><div><h3>Controls</h3><div id="ik"></div><p id="in2">These stay on the left while you play. You can change any key in Controls.</p></div></div>
 <div class="row"><button class="go" id="iok">Got it</button><span id="ilt" role="status"></span></div></div></div>
 <div class="scr" id="over" hidden><h2 id="oh"></h2><p id="op" style="margin:10px 0 0"></p><div id="stats"></div><p class="tv" style="margin:0 0 26px"><b>Test version</b> Not finished yet.</p><div class="row"><button class="go" id="re">Play again</button><button id="om">Menu</button></div></div>
-<script type="module" src="main.js?12"></script>
+<script type="module" src="main.js?13"></script>
 </body></html>

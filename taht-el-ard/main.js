@@ -6,6 +6,7 @@ import{Mobs,uEye}from'./mobs.js'
 import{Fx}from'./fx.js'
 import{Hands}from'./hands.js'
 import{Sound,LINES}from'./sound.js'
+import{drawMap,roomOpen}from'./map.js'
 import * as pack from'./pack.js'
 const $=i=>document.getElementById(i),H=3.2,cl=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,rnd=Math.random
 const mem=(()=>{try{return JSON.parse(localStorage.tahtelard||localStorage.lasttrain||'{}')}catch{return{}}})(),save=()=>{try{localStorage.tahtelard=JSON.stringify(mem)}catch{}}
@@ -64,6 +65,8 @@ function furnish(){
   const pl=label([['Power',90]],.5,.2,{bg:'#e2b714',fg:'#141414',glow:.45});add(pl,M.power[0],M.power[1]+.62,-18.94)
   // the heat scope on the workbench
   {const g=W.hs=new T.Group,S=(r0,r1,l,x,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r0,r1,l,20),m);o.rotation.z=1.57;o.position.x=x;o.castShadow=true;g.add(o)},d=mat('black','d'),s=mat('steel','d');S(.034,.034,.20,0,d);S(.052,.036,.06,.12,d);S(.036,.044,.05,-.11,d);S(.018,.018,.03,0,s);const k=new T.Mesh(new T.CylinderGeometry(.014,.014,.06,14),s);k.position.y=.05;g.add(k);const b=new T.Mesh(new T.BoxGeometry(.16,.07,.06),d);b.position.y=-.06;g.add(b);const e=new T.Mesh(new T.CircleGeometry(.045,22),new T.MeshBasicMaterial({color:new T.Color(3.2,1.0,.12)}));e.rotation.y=1.57;e.position.x=.151;g.add(e);g.scale.setScalar(1.35);add(g,-.3,1.075,-20.35,-.9);add(label([['Heat scope',58],['Fits the Saqr sniper',38],[HEAT.toLocaleString('en-US'),62,'#ffd66b']],.86,.50,{glow:.35,bg:'#2a1408'}),-.3,2.25,-20.94)}
+  // the station map on the walls
+  for(const[x,y,z,ry]of[[.6,1.6,8.95,Math.PI],[-1.2,1.6,-8.95,0],[-9.5,4.85,16.45,0]]){const c=document.createElement('canvas');c.width=1536;c.height=1024;drawMap(c.getContext('2d'),1536,1024,M,null,[x,z>9?z+1:z>0?z-1:z+1],0,kname(KB.map),GUNS);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(1.62,1.08),patch(new T.MeshStandardMaterial({map:t,color:'#6a6a6a',emissive:'#fff',emissiveMap:t,emissiveIntensity:.2,roughness:.7}),'d'));add(m,x,y,z,ry)}
   // signs for the free rooms
   for(const[a,x,y,z,ry,w,h]of[[[['قهوة المحطة',74],['Station coffee',46,'#ffd66b']],-11.25,2.95,8.97,Math.PI,1.7,.52],[[['قهوة المحطة',74],['Station coffee',46,'#ffd66b']],4.75,2.95,8.97,Math.PI,1.7,.52],[[['أمانات',74],['Luggage room',46,'#ffd66b']],15.85,2.95,8.97,Math.PI,1.7,.52],[[['أمانات',74],['Luggage room',46,'#ffd66b']],23.85,2.95,8.97,Math.PI,1.7,.52],[[['شاي  قهوة  سحلب  ينسون',42],['Tea, coffee, sahlab, anise',32,'#ffd66b']],2.4,2.86,15.50,Math.PI,2.6,.5]])add(label(a,w,h,{glow:.34,bg:'#13231f'}),x,y,z,ry)
   // the box
@@ -110,13 +113,13 @@ function best(){$('best').textContent=mem.round?`Best: round ${mem.round}, ${mem
 // ---- input
 const TG=[['gd','dot'],['gb','back'],['gc','cheat'],['gl','lh'],['gk','ch'],['gw','glow'],['gh','help'],['gz','nuke'],['gan','ann']];const key={},down=new Set;function release(){down.clear();if(core)Object.assign(core.P.in,{mx:0,mz:0,sprint:0,fire:0,ads:0,use:0,lean:0})}
 // every action and its key. esc always pauses, the wheel always swaps
-const ACT=[['fwd','Forward','KeyW'],['back','Back','KeyS'],['left','Left','KeyA'],['right','Right','KeyD'],['sprint','Sprint','ShiftLeft'],['jump','Jump','Space'],['crouch','Crouch','KeyC'],['prone','Prone','KeyZ'],['ll','Lean left','KeyQ'],['lr','Lean right','KeyE'],['use','Buy, open, board up','KeyF'],['reload','Reload','KeyR'],['knife','Knife','KeyV'],['nade','Grenade','KeyG'],['swap','Swap guns','KeyX'],['g1','First gun','Digit1'],['g2','Second gun','Digit2'],['torch','Flashlight','KeyT'],['heat','Heat scope on or off','KeyH'],['pause','Pause','KeyP'],['help','Show or hide controls','KeyK'],['spk','Throw a speaker','KeyB'],['skip','Skip a break or the box','KeyN'],['drop','Drop your gun','KeyY']]
+const ACT=[['fwd','Forward','KeyW'],['back','Back','KeyS'],['left','Left','KeyA'],['right','Right','KeyD'],['sprint','Sprint','ShiftLeft'],['jump','Jump','Space'],['crouch','Crouch','KeyC'],['prone','Prone','KeyZ'],['ll','Lean left','KeyQ'],['lr','Lean right','KeyE'],['use','Buy, open, board up','KeyF'],['reload','Reload','KeyR'],['knife','Knife','KeyV'],['nade','Grenade','KeyG'],['swap','Swap guns','KeyX'],['g1','First gun','Digit1'],['g2','Second gun','Digit2'],['torch','Flashlight','KeyT'],['heat','Heat scope on or off','KeyH'],['pause','Pause','KeyP'],['help','Show or hide controls','KeyK'],['spk','Throw a speaker','KeyB'],['skip','Skip a break or the box','KeyN'],['drop','Drop your gun','KeyY'],['map','Station map (hold)','Tab']]
 const DEF=Object.fromEntries(ACT.map(a=>[a[0],a[2]])),KB=Object.assign({},DEF,opt.keys||{});let wait=null,sync=()=>{}
 const kname=c=>({ShiftLeft:'Shift',ShiftRight:'Right Shift',Space:'Space',AltLeft:'Alt',AltRight:'Right Alt',Mouse1:'Middle mouse',Mouse3:'Mouse 4',Mouse4:'Mouse 5',CapsLock:'Caps Lock',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\'})[c]||c.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ').replace(/^Arrow/,'Arrow ')
 // the short list of keys, used in the how to play page and on the left while playing
-const WHAT=()=>{const k=a=>kname(KB[a]),j=(...a)=>a.map(k).join(a.every(q=>k(q).length===1)?'':' '),h=v=>v?' (hold)':'';return[[j('fwd','left','back','right'),'Move'],[k('sprint'),'Sprint'],[k('jump'),'Jump'],[k('crouch'),'Crouch'+h(opt.ch)],[k('prone'),'Lie down'],[k('ll')+' / '+k('lr'),'Lean'+h(opt.lh)],['Left click','Shoot'],['Right click','Aim'],[k('reload'),'Reload'],[k('swap')+' / wheel','Swap guns'],[k('knife'),'Knife'],[k('nade'),'Grenade'],[k('spk'),'Throw a speaker'],[k('use'),'Buy, open, board up'],[k('torch'),'Flashlight'],[k('skip'),'Skip a break or the box'],[k('drop'),'Drop your gun'],[k('pause'),'Pause']]}
+const WHAT=()=>{const k=a=>kname(KB[a]),j=(...a)=>a.map(k).join(a.every(q=>k(q).length===1)?'':' '),h=v=>v?' (hold)':'';return[[j('fwd','left','back','right'),'Move'],[k('sprint'),'Sprint'],[k('jump'),'Jump'],[k('crouch'),'Crouch'+h(opt.ch)],[k('prone'),'Lie down'],[k('ll')+' / '+k('lr'),'Lean'+h(opt.lh)],['Left click','Shoot'],['Right click','Aim'],[k('reload'),'Reload'],[k('swap')+' / wheel','Swap guns'],[k('knife'),'Knife'],[k('nade'),'Grenade'],[k('spk'),'Throw a speaker'],[k('use'),'Buy, open, board up'],[k('torch'),'Flashlight'],[k('skip'),'Skip a break or the box'],[k('drop'),'Drop your gun'],[k('map'),'Map (hold)'],[k('pause'),'Pause']]}
 const fillKeys=e=>{e.textContent='';for(const[a,b]of WHAT()){const x=document.createElement('span'),y=document.createElement('span');x.className='kb';x.textContent=a;y.textContent=b;e.append(x,y)}}
-function keyHelp(){fillKeys($('ik'));const[p,d]=$('hc').children,s=document.createElement('span');fillKeys(d);p.textContent=`Press ${kname(KB.help)} to hide this`;s.textContent='or turn it off in Settings';p.append(s);$('hc').hidden=!opt.help}
+function keyHelp(){$('imk').textContent=kname(KB.map);fillKeys($('ik'));const[p,d]=$('hc').children,s=document.createElement('span');fillKeys(d);p.textContent=`Press ${kname(KB.help)} to hide this`;s.textContent='or turn it off in Settings';p.append(s);$('hc').hidden=!opt.help}
 // how to play. opens by itself the first time
 let from=null;function intro(b){from=b;keyHelp();$('intro').hidden=false;$('iok').focus()}
 function introOff(){$('intro').hidden=true;mem.intro=1;save();if(from?.offsetParent)from.focus();else document.activeElement?.blur()}
@@ -152,7 +155,16 @@ const AT={helwan:'pistol',magnum:'pistol',portsaid:'pistol',hakim:'rifle',saqr:'
 // ---- hud
 let shown={},msgT=0;const put=(i,v)=>{if(shown[i]!==v){shown[i]=v;$(i).textContent=v}},fmt=n=>n.toLocaleString('en-US')
 function say(a,b='',t=2.6){const m=$('msg');m.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}m.style.opacity=1;msgT=t}
+// the map, while you hold the key
+function mapUI(){const on=mode==='play'&&!!on1('map'),e=$('map');if(e.hidden===on)e.hidden=!on;if(!on)return
+  const d=Math.min(2,devicePixelRatio||1),w=Math.min(innerWidth*.96,1500),h=innerHeight*.93;if(e.width!==(w*d|0)||e.height!==(h*d|0)){e.width=w*d|0;e.height=h*d|0;e.style.width=w+'px';e.style.height=h+'px'}
+  const g=e.getContext('2d'),P=core.P;g.setTransform(d,0,0,d,0,0);drawMap(g,w,h,M,core,[P.x,P.z,P.yaw],performance.now()/1000,'',GUNS)}
+// tells a new player what to do next, until its all been done once
+function goal(){const{S,P}=core,c=i=>fmt(M.doors.find(d=>d.id===i).cost);if(mem.goal){put('goal','');return}
+  const a=!S.power?roomOpen(M,S,'power')?'Turn on the power, the switch is in the power room':`Next: open the power room across the tracks, ${c('d3')}`:!roomOpen(M,S,'hall')?`Next: open the stairs to the ticket hall, ${c('d1')}`:!Object.values(P.perks).some(Boolean)?'Next: buy a drink at the juice kiosk in the ticket hall':''
+  if(!a){if(!S.cheat){mem.goal=1;save()}put('goal','');return}put('goal',`${a}. Hold ${kname(KB.map)} for the map`)}
 function hud(dt){const{S,P}=core,g=core.gun();msgT-=dt;if(msgT<0)$('msg').style.opacity=0
+  goal()
   if(!S.power&&P.y>2.8&&!shown.dark&&msgT<0){shown.dark=1;say('The lights are out','Find the power switch. Its room is across the tracks',4)}
   put('hpn',`${Math.ceil(P.hp)}`);if(shown.mx!==P.max){shown.mx=P.max;const s=document.createElement('small');$('hpn').append(' ')}$('hpb').style.transform=`scaleX(${P.hp/P.max})`;$('life').style.width=P.max>100?'380px':'290px';$('stb').style.transform=`scaleX(${P.stam})`
   put('rn',S.round||'');put('rl',S.round?(S.wait>0?`Next round in ${Math.ceil(S.wait)}. ${kname(KB.skip)} skips`:`${S.left+(S.bossLeft||0)+S.zs.filter(z=>z.st!=='dead').length} left`):'');put('pts',fmt(P.pts));put('am',g?String(g.mag):'-');if(g&&shown.rs!==g.mag+'/'+g.res){shown.rs=g.mag+'/'+g.res;const s=document.createElement('small');s.textContent=' / '+g.res;$('am').textContent=g.mag;$('am').append(s);$('am').style.color=g.mag<=Math.ceil(core.mag(g)*.25)?'#ff7a66':''}
@@ -288,7 +300,7 @@ function world(dt){const{S,P}=core;
   for(const z of S.zs)if(z.st!=='dead'&&z.vel>2.7){z.fs=(z.fs||0)-dt*z.vel;if(z.fs<0){z.fs=1.5;const d=Math.hypot(z.x-P.x,z.z-P.z);if(d<12)snd.play('step'+(rnd()*4|0),{at:[z.x,z.y,z.z],vol:1.1,ref:3,rate:.85,cheap:1})}}
   if(P.hp<P.max*.45&&P.hp>0){W.hb=(W.hb||0)-dt;if(W.hb<0){W.hb=.85;snd.play('heart',{vol:.9,wet:0})}}}
 // ---- frame
-function frame(dt){time+=dt;U.uT.value=time;U.uGl.value=opt.glow;const{S,P}=core
+function frame(dt){mapUI();if(!$('map').hidden)dt*=.35;time+=dt;U.uT.value=time;U.uGl.value=opt.glow;const{S,P}=core
   if(mode==='play'){acc=Math.min(acc+dt,.09);// step as often as the screen draws, or fast screens see the walking stutter
     while(acc>1e-5){const d=Math.min(acc,1/60);acc-=d;core.step(d);for(const e of S.ev.splice(0))on(e);if(mode!=='play')break}}
   else if(mode==='over'){deadT+=dt;acc+=dt;while(acc>=1/60){acc-=1/60;core.step(1/60)}S.ev.length=0}
