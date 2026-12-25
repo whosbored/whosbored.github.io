@@ -18,7 +18,7 @@ const BOX={hakim:.7,saqr:.8,rashid:.8,karnak:.9,portsaid:1,pump:.9,abdeen:1.2,mi
 export const AMMO={helwan:500,portsaid:750,pump:750,hakim:750,rashid:750,karnak:750,saqr:1000,abdeen:1000,misr:1000,magnum:1000,aswan:1250,sarookh:1500,thirdrail:2000}
 const refill=g=>Math.round(AMMO[g.id]*[1,2,2][Math.min(2,g.up)]/50)*50
 // upgrades never end: damage per level, what the next one costs, and what a gun can do from level 3
-export const DM=n=>n<3?[1,2.6,5][n]:5*1.25**(n-2),UPCOST=n=>n<2?[5000,10000][n]:Math.round(15000*1.25**(n-2)/500)*500
+export const DM=(n,id)=>n<3?[1,2.6,5][n]:5*1.25**(n-2+(id==='sarookh'||id==='thirdrail'?0:1.5)),UPCOST=n=>n<2?[5000,10000][n]:Math.round(15000*1.25**(n-2)/500)*500
 // the level two guns would be at by some round if you spend about half your points on them
 export const FAIR=r=>{let p=0,n=0;for(let i=1;i<r;i++)p+=COUNT(i)*27;while((p-=UPCOST(n))>=0)n++;return Math.max(3,n)}
 export const FXG={misr:'fire',portsaid:'fire',aswan:'fire',hakim:'jump',rashid:'jump',karnak:'jump',saqr:'jump',helwan:'back',magnum:'back',pump:'push',abdeen:'push',sarookh:'split',thirdrail:'pool'}
@@ -27,6 +27,8 @@ const roman=n=>{let o='';for(const[v,t]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,
 // the speaker you throw: price, how long it talks, wait between throws, how many you carry, how far they hear it
 export const SPK={cost:5000,on:5,cd:60,max:2,far:26,at:[3.2,3.2,16.4]}
 export const NUKE=3,REST=25,SELF={d:20,r:3},FLOOR=60
+// half of each guns length, for laying it down
+const LEN={helwan:.12,magnum:.18,portsaid:.36,sarookh:.39,abdeen:.43,rashid:.47,thirdrail:.48,misr:.49,pump:.5,aswan:.58,hakim:.59,karnak:.62,saqr:.7}
 // stand, crouch, prone: eye height, speed, how much the gun jumps
 export const STANCE=[[1.64,1,1],[1.02,.52,.72],[.38,.20,.45]]
 export const PLANK=[1.05,.085]
@@ -205,7 +207,7 @@ export function make(M,seed=1){
       if(hit)hs.push(hit)}
     hs.sort((a,b)=>a.t-b.t);return{w,hs}}
   function fire(){const g=gun(),G=GUNS[g.id];g.mag--;g.gave=0;P.cool+=60/G.rpm/(P.perks.tap?1.33:1)
-    const mul=DM(g.up),lv=Math.min(3,g.up),ex=g.up>2?FXG[g.id]:null,n=G.pellets||1,done=new Set,sp=spread(),tr=[]
+    const mul=DM(g.up,g.id),lv=Math.min(3,g.up),ex=g.up>2?FXG[g.id]:null,n=G.pellets||1,done=new Set,sp=spread(),tr=[]
     for(let i=0;i<n;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*sp,yw=P.yaw+P.ky+Math.cos(a)*q,pt=P.pitch+P.kp+Math.sin(a)*q,c=Math.cos(pt),dx=-Math.sin(yw)*c,dy=Math.sin(pt),dz=-Math.cos(yw)*c
       const b=ballistic(dx,dy,dz,g,G);let end=b.w.t,k=0,wd=1,pen=G.pen+lv,hitN=b.w.n,wood=0
       const[X,Y,Z]=eye();if(G.rocket){S.rk.push({id:++S.id,x:X+dx*.5+Math.cos(yw)*.12,y:Y+dy*.5-.08,z:Z+dz*.5-Math.sin(yw)*.12,dx,dy,dz,t:4,d:G.dmg*mul,r:G.rocket+Math.min(2,g.up)*.5,up:g.up,ex});E('rocket');break}
@@ -244,20 +246,33 @@ export function make(M,seed=1){
     for(const d of M.doors)if(!S.doors[d.id])add(d.at[0]+clamp(P.x-d.at[0],-(d.box[1]-d.box[0])/2,(d.box[1]-d.box[0])/2)*(d.box[1]-d.box[0]>1?1:0),d.at[1],d.box[5]-d.box[4]>1.5?d.at[2]+clamp(P.z-d.at[2],-1,1):(d.box[4]+d.box[5])/2,2.1,{id:'door',d,text:d.kind==='rubble'?'Clear the rubble':'Open: '+d.name,cost:d.cost})
     for(const w of M.wallguns){const G=GUNS[w.gun],own=P.guns.find(g=>g?.id===w.gun),a=[w.p[0]+w.n[0]*.5,w.p[1]-1.45,w.p[2]+w.n[1]*.5]
       if(own){const c=own.up?refill(own):w.cost/2|0;add(...a,1.9,{id:'wammo',g:own,text:`${gname(own)} ammo`,cost:c,off:own.res>=res(own)?'Ammo is full':null})}else add(...a,1.9,{id:'wgun',w,text:`${G.name} (${G.type})`,cost:w.cost})}
-    for(const d of S.floor)add(d.x,d.y,d.z,1.7,{id:'pick',d,text:`Pick up ${gname(d.g)}`,free:1,off:P.guns.some(g=>g?.id===d.g.id)||S.punch.gun?.id===d.g.id?'You already have one':null})
+    for(const d of S.floor)add(d.x,d.y,d.z,1.7,{id:'pick',d,text:`Pick up ${gname(d.g)}`,free:1,off:P.guns.some(g=>g?.id===d.g.id)||S.punch.gun?.id===d.g.id?'You already have one':null}),o.length&&o.at(-1)[1].d===d&&(o.at(-1)[0]-=.6)
     const bp=M.boxes[b.at];if(b.st==='closed')add(bp[0],bp[1],bp[2],1.9,{id:'box',text:'Mystery Box',cost:950});else if(b.st==='spin')add(bp[0],bp[1],bp[2],2.0,{id:'boxskip',key:'skip',text:'Show it now',free:1});else if(b.st==='ready')add(bp[0],bp[1],bp[2],2.0,{id:'take',text:`Take ${GUNS[b.gun].name} (${GUNS[b.gun].type})`,free:1,back:1})
     for(const k of M.perks){const p=PERKS[k.id];add(k.p[0],k.p[1],k.p[2],1.25,{id:'perk',p:k.id,text:p.name,cost:p.cost*(k.id==='revive'?2**S.revives:1),say:p.say,off:P.perks[k.id]?'You already have this':!S.power?'Needs power':null})}
     if(gun())for(const a of M.ammo){const g=gun(),c=refill(g);add(a[0]+Math.sin(a[3])*.5,a[1],a[2]+Math.cos(a[3])*.5,1.8,{id:'ammo',text:`Refill ${gname(g)}`,cost:c,say:'Works on any gun, even from the box',off:g.res>=res(g)&&g.mag>=mag(g)?'Ammo is full':null})}
-    {const g=gun(),c=g?UPCOST(g.up):0,q=S.punch;if(q.st==='ready')add(4,0,-19.7,2.1,{id:'ptake',text:`Take ${gname(q.gun)}`,free:1});else if(q.st==='idle'&&g)add(4,0,-19.7,2.1,{id:'punch',text:`Punch-a-Ticket: ${gname(g)}`,cost:c,say:!g.up?'Damage x2.6, bigger mag, full ammo':g.up<2?'Damage x5 in total, full ammo':g.up<3?`${FXSAY[FXG[g.id]]}. Damage x${+DM(3).toFixed(1)}, full ammo`:`Level ${roman(g.up+1)}. Damage x${+DM(g.up+1).toFixed(1)}, full ammo`,off:!S.power?'Needs power':null})}
+    {const g=gun(),c=g?UPCOST(g.up):0,q=S.punch;if(q.st==='ready')add(4,0,-19.7,2.1,{id:'ptake',text:`Take ${gname(q.gun)}`,free:1});else if(q.st==='idle'&&g)add(4,0,-19.7,2.1,{id:'punch',text:`Punch-a-Ticket: ${gname(g)}`,cost:c,say:!g.up?'Damage x2.6, bigger mag, full ammo':g.up<2?'Damage x5 in total, full ammo':g.up<3?`${FXSAY[FXG[g.id]]}. Damage x${+DM(3,g.id).toFixed(1)}, full ammo`:`Level ${roman(g.up+1)}. Damage x${+DM(g.up+1,g.id).toFixed(1)}, full ammo`,off:!S.power?'Needs power':null})}
     add(SPK.at[0],SPK.at[1],SPK.at[2]+.5,1.7,{id:'spk',text:'Station speaker',cost:SPK.cost,say:'Throw it and they run to it. On the tracks, a train follows.',off:P.spk>=SPK.max?`You can only carry ${SPK.max}`:null})
     {const f=P.guns.some(g=>g&&g.id==='saqr');add(-.3,0,-19.85,1.9,{id:'heat',text:'Heat scope for the Saqr',cost:HEAT,say:'Zombies glow in the dark. You can turn it on and off.',off:P.heat?'You already have this':!f?'Only fits the Saqr sniper from the Mystery Box':null})}
     if(!S.power)add(M.power[0],0,M.power[2],2.0,{id:'power',text:'Turn on the power',free:1})
     for(const a of M.trap.at)add(a[0],a[1],a[2],1.5,{id:'trap',text:'Electric gate, 25 seconds',cost:1000,off:!S.power?'Needs power':S.trap.on>0?'Running':S.trap.cd>0?'Cooling down':null})
     o.sort((a,b)=>a[0]-b[0]);return o[0]?.[1]||null}
   const take=(g,n=2)=>{if(P.guns[0]===null)P.guns=[g],P.cur=0;else if(P.guns.length<Math.max(2,n)){P.guns.push(g);P.cur=P.guns.length-1}else P.guns[P.cur]=g;P.rel=0;P.cool=0;P.sw=.5;P.swMax=.5;E('equip',{gun:g.id})}
-  // put a gun on the floor in front of you. you can grab it back for a while
-  function lay(g,n=0){let x=P.x,z=P.z,y=floorAt(x,z)??P.y;for(const k of[1.4,.9,.5]){const a=P.x-Math.sin(P.yaw)*k,b=P.z-Math.cos(P.yaw)*k,f=floorAt(a,b);if(f!==null&&Math.abs(f-P.y)<.6&&!inside(a,b,f,.2)){x=a;z=b;y=f;break}}
-    S.floor.push({id:++S.id,g,n,x,y,z,yaw:P.yaw,t:FLOOR});if(S.floor.length>5)S.floor.shift()}
+  // put a gun on the floor in front of you. you can grab it back for a while.
+  // tries spots around you and keeps the closest one where the whole gun lies flat, touches nothing and you can see it
+  const rest=(x,z)=>{const t=P.on?topOf(x,z,P.y+.05):null,f=floorAt(x,z);if(t&&(f===null||t[3]>f))return t[3];if(f===null)return null
+    if(f<-.5)return Math.abs(z)<.5?-1:Math.abs(z)<1.35?null:-1.1 // sleepers, or the gravel past the rails
+    if(z>9.4&&z<16.4&&((x>8&&x<13)||(x>-19&&x<-14)))return 3.2*(Math.floor((z-9.4)/.35+1e-6)+1)/20 // the step, not the slope
+    return f}
+  const fits=(x,z,y,a,h)=>{const c=Math.cos(a),s=-Math.sin(a),k=Math.max(1,Math.ceil(h/.12));for(let i=-k;i<=k;i++)for(const w of[-.16,0,.16]){const px=x+c*h*i/k-s*w,pz=z+s*h*i/k+c*w,f=rest(px,pz);if(f===null||Math.abs(f-y)>.03)return false;for(const b of solid)if(px>b[0]-.04&&px<b[1]+.04&&pz>b[4]-.04&&pz<b[5]+.04&&b[2]<y+.3&&b[3]>y+.03)return false}return true}
+  const SPOTS=[];for(const a of[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.5,-2.5,3.14])for(const k of[1.2,1,.8,.6,.4,.2,0])SPOTS.push([a,k,Math.abs(a)*.55+Math.abs(k-1.1)]);SPOTS.sort((a,b)=>a[2]-b[2])
+  function lay(g,n=0){const h=LEN[g.id]+.03,e=eye();let o=null
+    out:for(const[drop,gap]of[[.6,.6],[1.35,.6],[1.35,0]])for(const[a,k]of SPOTS){let x=P.x-Math.sin(P.yaw+a)*k,z=P.z-Math.cos(P.yaw+a)*k;const f=floorAt(x,z),pit=f!==null&&f<-.5&&!P.on,st=f!==null&&z>9.4&&z<16.4&&((x>8&&x<13)||(x>-19&&x<-14))
+        if(pit){x=-45.5+.7*Math.round((x+45.5)/.7);if(Math.abs(z)<1.35)z=clamp(z,-.3,.3)}else if(st)z=9.4+.35*(Math.floor((z-9.4)/.35)+.5)
+        const y=rest(x,z);if(y===null||hyp(x-P.x,z-P.z)>1.5||Math.abs(y-P.y)>drop||(gap&&S.floor.some(d=>hyp(d.x-x,d.z-z)<gap&&Math.abs(d.y-y)<.6)))continue
+        if(!see(e[0],e[1],e[2],x,y+.12,z))continue
+        for(const t of pit||st?[0]:[P.yaw+.5,P.yaw,P.yaw-.5,P.yaw+1.05,P.yaw-1.05,P.yaw+1.57])if(fits(x,z,y,t,h)){o={x,y,z,yaw:t};break out}}
+    if(!o)o={x:P.x,y:P.y,z:P.z,yaw:P.yaw}
+    S.floor.push({id:++S.id,g,n,...o,t:FLOOR});if(S.floor.length>5)S.floor.shift()}
   function toss(){const n=P.guns.length;if(n<2||!gun()){E('nodrop');return}const g=gun();lay(g,n);P.guns.splice(P.cur,1);P.cur=Math.min(P.cur,P.guns.length-1);P.rel=P.cool=0;P.sw=P.swMax=.4;E('tossed',{g});E('equip',{gun:gun().id})}
   function use(q){if(!q)return;if(q.off){E('no');return}if(q.cost&&!pay(q.cost)){E('no',{poor:1});return}
     if(q.id==='door'){S.doors[q.d.id]=true;for(const z of q.d.opens)S.zones[z]=true;redo();grid();flow();exits();E('door',{d:q.d})}
@@ -321,7 +336,7 @@ export function make(M,seed=1){
       // its own key, so nobody sends a gun back by accident
       if(I.skip&&q?.id==='boxskip'){S.box.t=0;I.skip=0}else if(I.skip&&q?.back){S.box.st='shut';S.box.t=1;I.skip=0;E('boxshut',{back:1})}
       if(I.drop)toss();I.drop=0
-      if(I.spk){if(P.spk<1)E('nospk');else if(P.spkT>0)E('nospk',{t:P.spkT});else{P.spk--;P.spkT=SPK.cd;const c=Math.cos(P.pitch+.12),n0=eye();S.nades.push({spk:1,x:n0[0]-sn*.4,y:n0[1],z:n0[2]-cs*.4,vx:-sn*c*12+P.vx*.5,vy:Math.sin(P.pitch+.12)*12+1.5,vz:-cs*c*12+P.vz*.5,t:1.15,id:++S.id});E('nade')}}I.spk=0}
+      if(I.spk){if(P.spk<1)E('nospk');else if(P.spkT>0)E('nospk',{t:P.spkT});else{if(!S.spkFree){P.spk--;P.spkT=SPK.cd}const c=Math.cos(P.pitch+.12),n0=eye();S.nades.push({spk:1,x:n0[0]-sn*.4,y:n0[1],z:n0[2]-cs*.4,vx:-sn*c*12+P.vx*.5,vy:Math.sin(P.pitch+.12)*12+1.5,vz:-cs*c*12+P.vz*.5,t:1.15,id:++S.id});E('nade')}}I.spk=0}
     P.spkT=Math.max(0,P.spkT-dt);for(const d of S.floor)d.t-=dt;if(S.floor[0]?.t<=0)S.floor=S.floor.filter(d=>d.t>0)
     // grenades
     for(const n of S.nades){n.t-=dt;n.vy-=11*dt;const l=hyp(n.vx,n.vy,n.vz)*dt||1e-6,r=ray(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06);{const b=boards(n.x,n.y,n.z,n.vx*dt/l,n.vy*dt/l,n.vz*dt/l,l+.06)[0];if(b&&b.t<r.t){r.t=b.t;r.n=b.n}};if(r.n&&r.t<=l+.05){const d=n.vx*r.n[0]+n.vy*r.n[1]+n.vz*r.n[2];if(d<0){n.vx=(n.vx-1.45*d*r.n[0])*.6;n.vy=(n.vy-1.45*d*r.n[1])*.6;n.vz=(n.vz-1.45*d*r.n[2])*.6;if(Math.abs(d)>1.5)E('clink',{x:n.x,y:n.y,z:n.z})}}else{n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}const f=floorR(n.x,n.y,n.z);if(f!==null&&n.y<f+.05){n.y=f+.05;if(n.vy<0)n.vy*=-.3}
@@ -406,7 +421,7 @@ export function make(M,seed=1){
       if(z.inh>0){z.inh-=dt;z.vel=0;turn(z,Math.atan2(dx,dz),dt*6);if(z.inh<=0){z.inh=0;z.wcd=15;z.blew=.9;if(--z.blows<1)calm(z);for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st!=='dead'&&hyp(q.x-z.x,q.z-z.z)<22)q.rush=S.t+4;E('whistle',{z,more:z.blows>0})}head(z);return}
       if(z.blew>0){z.blew-=dt;z.vel=0;head(z);return}
       const pals=S.zs.reduce((a,q)=>a+(q!==z&&!q.boss&&q.st!=='dead'&&q.st!=='out'&&hyp(q.x-z.x,q.z-z.z)<22),0)
-      if(vis&&pals>1){if(z.wcd<=0){z.inh=2.5;for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st==='walk'&&hyp(q.x-z.x,q.z-z.z)<10&&Math.abs(q.y-z.y)<2.5)q.gz=z;E('inhale',{z});head(z);return}if(d<9&&d>2.2){z.vel=0;turn(z,Math.atan2(dx,dz),dt*5);head(z);return}}}
+      if(vis&&pals>1){if(z.wcd<=0){z.inh=2.5;for(const q of S.zs)if(q!==z&&!q.boss&&!q.flee&&q.st==='walk')q.gz=z;E('inhale',{z});head(z);return}if(d<9&&d>2.2){z.vel=0;turn(z,Math.atan2(dx,dz),dt*5);head(z);return}}}
     // got the points, now gone down the tunnel
     if(z.flee&&Math.abs(z.x)>33&&z.y<-.6){z.st='gone';E('escaped',{n:z.loot});return}
     const reach=(z.boss?1.7:1.18)+(P.on?.35:0),py=P.base??P.y
@@ -440,7 +455,7 @@ export function make(M,seed=1){
     else if(k==='maxall'){let c=0;const n=FAIR(S.round);for(const g of P.guns)if(g){g.up=n;g.mag=mag(g);g.res=res(g);c++}P.rel=0;E('maxed',{n:c,up:n})}
     else if(k==='up'){const g=gun();if(g){g.up++;g.mag=mag(g);g.res=res(g)}}
     else if(k==='odd'){const a=[...Object.keys(ROLES),'pack'],n=a[S.oddN=((S.oddN??-1)+1)%a.length];if(S.round<1){S.round=1;S.wait=0;S.left=COUNT(1);S.spT=1;S.bossLeft=0;E('round',{n:1})}if(n==='pack')pack();else{S.met[n]=0;spawn(false,n)}}
-    else if(k==='spk'){P.spk=SPK.max;P.spkT=0;E('gotspk',{n:P.spk})}
+    else if(k==='spk'){P.spk=SPK.max;P.spkT=0;S.spkFree=1;E('gotspk',{n:P.spk})}
     else if(k==='nuke'){S.drops.push({kind:'nuke',x:P.x,z:P.z,y:P.y,t:26,id:++S.id})}
     else if(k==='boss'){if(S.round<1){S.round=1;S.wait=0;S.left=COUNT(1);S.spT=1;S.bossLeft=0;E('round',{n:1})}const a=Object.keys(BOSS),n=a[S.bossN=((S.bossN??-1)+1)%a.length];if(n==='driver')S.train.want={who:1,n:6};else E('boss',{z:spawn(n)})}}
   // what the crosshair is on, for the red crosshair

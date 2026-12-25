@@ -5,11 +5,11 @@ import{U,load,tex,mat,em,emAll,allEm,Post,Mirror,patch}from'./look.js'
 import{Mobs,uEye}from'./mobs.js'
 import{Fx}from'./fx.js'
 import{Hands}from'./hands.js'
-import{Sound}from'./sound.js'
+import{Sound,LINES}from'./sound.js'
 import * as pack from'./pack.js'
 const $=i=>document.getElementById(i),H=3.2,cl=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,rnd=Math.random
 const mem=(()=>{try{return JSON.parse(localStorage.tahtelard||localStorage.lasttrain||'{}')}catch{return{}}})(),save=()=>{try{localStorage.tahtelard=JSON.stringify(mem)}catch{}}
-const opt=Object.assign({q:2,sens:1,asens:1,hold:1,dot:0,back:1,cheat:0,lh:0,ch:1,glow:1,help:1,nuke:3,fov:80,bright:1.15,vol:.8},mem.opt)
+const opt=Object.assign({q:2,sens:1,asens:1,hold:1,dot:0,back:1,cheat:0,lh:0,ch:1,glow:1,help:1,nuke:3,ann:3,fov:80,bright:1.15,vol:.8},mem.opt)
 // new defaults, once, for people with old saved settings
 if((mem.dv||0)<6){opt.lh=0;opt.ch=1;mem.dv=6}
 let core,mode='load',M,scene,cam,r,post,mirror,mobs,fx,hands,snd=new Sound,L={},W={},last=0,acc=0,shake=0,look=[0,0],flick=1,powK=0,deadT=0,scale=1,fpsA=60,fpsT=0,slowT=0,hurtK=0,flash=0,menuT=0,roll=0,dip=0,stepD=0,torch=true,trainS=null,beam,time=0,free=false
@@ -17,7 +17,7 @@ const bar=k=>{$('lb').style.transform=`scaleX(${k})`}
 const gl=new GLTFLoader,tl=new T.TextureLoader,glb=u=>gl.parseAsync(pack.get('m/'+u+'.glb'),''),tx=u=>tl.loadAsync(pack.url('m/'+u+'.webp'))
 async function boot(){
   r=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.autoClear=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.info.autoReset=false
-  M=await fetch('map.json?7').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
+  M=await fetch('map.json?8').then(q=>q.json());await pack.open(k=>{bar(k);$('lt').textContent=`Opening the station... ${Math.round(k*100)}%`});snd.load();$('lt').textContent='Waking them up...';await new Promise(q=>setTimeout(q,30))
   const kinds=['suit','worker','nurse','elder','woman','guard','brute']
   const[,st,props,guns,arms,arms2,zg,zt]=await Promise.all([load(tl,()=>{}),glb('station'),glb('props'),glb('guns'),glb('arms'),glb('arms2'),Promise.all(kinds.map(glb)),Promise.all(kinds.map(tx))])
   $('lt').textContent='Turning the lights off...';await new Promise(q=>setTimeout(q,30))
@@ -95,6 +95,8 @@ function resize(){const w=innerWidth,h=innerHeight,q=opt.q,dp=Math.min(devicePix
 function warm(){const h=[];fx.put(fx.blood,[0,-9,0],[0,1,0],.1);fx.put(fx.holes,[0,-9,0],[0,1,0],.1);for(const q of[scene,hands.scene])q.traverse(o=>{if(!o.visible){o.visible=true;h.push(o)}if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;h.push([o])}});cam.position.set(-20,1.6,6);cam.rotation.set(0,-1.57,0,'YXZ');cam.updateMatrixWorld();r.setRenderTarget(post.main);r.render(scene,cam);r.render(hands.scene,hands.cam);post.end();for(const o of h)if(Array.isArray(o))o[0].frustumCulled=true;else o.visible=false;fx.clear()}
 // ---- menu backdrop
 function menuScene(){core.S.zs.length=0;[[11,6.4,-1.35],[14.5,4.9,-1.75],[8.2,-5.6,-2.2],[17.5,7.2,-1.5]].forEach(([x,z,y],i)=>{const q=core.spawn();Object.assign(q,{st:'walk',x,z,y:0,yaw:y,vel:0,kind:['worker','nurse','suit','guard'][i],h:1.8,boss:0})});core.S.ev.length=0;mobs.clear()}
+// next thing the speaker says, in the language you picked and never the same one twice in a row
+function nextLine(){const l=LINES.filter(n=>snd.b[n]&&n!==W.ll&&(opt.ann>2||n[0]===(opt.ann<2?'a':'e')));return W.ll=l[rnd()*l.length|0]||'speaker'}
 const hushB=()=>{try{W.brs?.stop()}catch{}W.brs=null}
 const hushTrain=()=>{try{trainS?.stop()}catch{}trainS=null}
 function start(){hushTrain();core=make(M,rnd()*1e9|0);core.S.nukeGap=opt.nuke;W.nt=9;mobs.clear();fx.clear();powK=0;shake=hurtK=deadT=roll=0;W.pose=null;for(const d of M.doors){const o=W.door[d.id];o.position.y=0;o.scale.y=1;o.visible=true;o.go=0;o.l.forEach(l=>l.visible=true)}W.win.forEach(w=>w.b.forEach(p=>{p.visible=true;p.position.copy(p.home);p.rotation.set(0,0,p.hz)}));W.loose.length=0;for(const m of[W.dl,W.nl]){m.forEach(o=>scene.remove(o));m.clear()}
@@ -106,7 +108,7 @@ function resume(){mode='play';snd.hush(0);$('menu').hidden=true;$('hud').hidden=
 function toMenu(){hushTrain();mode='menu';core=make(M,rnd()*1e9|0);menuScene();fx.clear();powK=0;for(const d of M.doors){const o=W.door[d.id];o.position.y=0;o.scale.y=1;o.visible=true;o.go=0;o.l.forEach(l=>l.visible=true)}$('over').hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('mt').textContent='Taht El Ard';$('mp').textContent="The last metro left at 1:07. The station didn't empty.";$('play').textContent='Play';$('again').hidden=true;best()}
 function best(){$('best').textContent=mem.round?`Best: round ${mem.round}, ${mem.kills} kills`:''}
 // ---- input
-const TG=[['gd','dot'],['gb','back'],['gc','cheat'],['gl','lh'],['gk','ch'],['gw','glow'],['gh','help'],['gz','nuke']];const key={},down=new Set;function release(){down.clear();if(core)Object.assign(core.P.in,{mx:0,mz:0,sprint:0,fire:0,ads:0,use:0,lean:0})}
+const TG=[['gd','dot'],['gb','back'],['gc','cheat'],['gl','lh'],['gk','ch'],['gw','glow'],['gh','help'],['gz','nuke'],['gan','ann']];const key={},down=new Set;function release(){down.clear();if(core)Object.assign(core.P.in,{mx:0,mz:0,sprint:0,fire:0,ads:0,use:0,lean:0})}
 // every action and its key. esc always pauses, the wheel always swaps
 const ACT=[['fwd','Forward','KeyW'],['back','Back','KeyS'],['left','Left','KeyA'],['right','Right','KeyD'],['sprint','Sprint','ShiftLeft'],['jump','Jump','Space'],['crouch','Crouch','KeyC'],['prone','Prone','KeyZ'],['ll','Lean left','KeyQ'],['lr','Lean right','KeyE'],['use','Buy, open, board up','KeyF'],['reload','Reload','KeyR'],['knife','Knife','KeyV'],['nade','Grenade','KeyG'],['swap','Swap guns','KeyX'],['g1','First gun','Digit1'],['g2','Second gun','Digit2'],['torch','Flashlight','KeyT'],['heat','Heat scope on or off','KeyH'],['pause','Pause','KeyP'],['help','Show or hide controls','KeyK'],['spk','Throw a speaker','KeyB'],['skip','Skip a break or the box','KeyN'],['drop','Drop your gun','KeyY']]
 const DEF=Object.fromEntries(ACT.map(a=>[a[0],a[2]])),KB=Object.assign({},DEF,opt.keys||{});let wait=null,sync=()=>{}
@@ -145,7 +147,7 @@ function ui(){
   $('ss').value=opt.sens;$('as').value=opt.asens;$('fv').value=opt.fov;$('br').value=opt.bright;$('vo').value=opt.vol;const on=(i,k)=>$(i).oninput=e=>{opt[k]=+e.target.value;if(k==='vol')snd.setVol(opt.vol);sync()};on('ss','sens');on('as','asens');on('fv','fov');on('br','bright');on('vo','vol');snd.vol=opt.vol
   document.querySelectorAll('#gq button').forEach(b=>b.onclick=()=>{opt.q=+b.dataset.q;scale=1;resize();sync()});document.querySelectorAll('#ga button').forEach(b=>b.onclick=()=>{opt.hold=+b.dataset.a;sync()});for(const[i,k]of TG)document.querySelectorAll(`#${i} button`).forEach(b=>b.onclick=()=>{opt[k]=+b.dataset.v;sync()});for(const c in CH){const b=document.createElement('b'),d=document.createElement('div');b.textContent=c[5]&&c[0]==='D'?c[5]:kname(c);d.append(b,CH[c][1]);$('ch').append(d)}sync();best()}
 // ---- test keys
-const CH={Digit0:['money','+10,000'],Digit9:['round','Next round'],Digit8:['god','Can not die'],Digit7:['open','Open all + power'],Digit6:['gun','Next gun'],Digit5:['up','Upgrade gun'],Digit4:['boss','Boss'],Digit3:['odd','Special zombie'],Minus:['add','Add a gun'],Equal:['maxall','Fair gun level for this round'],BracketLeft:['spk','2 speakers'],BracketRight:['nuke','Nuke']}
+const CH={Digit0:['money','+10,000'],Digit9:['round','Next round'],Digit8:['god','Can not die'],Digit7:['open','Open all + power'],Digit6:['gun','Next gun'],Digit5:['up','Upgrade gun'],Digit4:['boss','Boss'],Digit3:['odd','Special zombie'],Minus:['add','Add a gun'],Equal:['maxall','Fair gun level for this round'],BracketLeft:['spk','Endless speakers'],BracketRight:['nuke','Nuke']}
 const AT={helwan:'pistol',magnum:'pistol',portsaid:'pistol',hakim:'rifle',saqr:'rifle',rashid:'rifle',karnak:'rifle',misr:'rifle',pump:'shell',abdeen:'shell',aswan:'belt',sarookh:'rocket',thirdrail:'batt'}
 // ---- hud
 let shown={},msgT=0;const put=(i,v)=>{if(shown[i]!==v){shown[i]=v;$(i).textContent=v}},fmt=n=>n.toLocaleString('en-US')
@@ -192,7 +194,7 @@ const at=z=>[z.x,z.y+1.5,z.z];function on(e){const{S,P}=core,k=e.k
   else if(k==='back')snd.play('r_shell',{vol:.8,rate:1.35})
   else if(k==='gotspk'){snd.play('got',{vol:.6});say('Station speaker',`${kname(KB.spk)} throws it. They run to it for ${SPK.on} seconds`,3)}
   else if(k==='nospk'){snd.play('no',{vol:.5});if(e.t)say('Speaker not ready',`${Math.ceil(e.t)} seconds left`,1.4);else say('No speaker',`Sold in the ticket hall for ${fmt(SPK.cost)}`,2.2)}
-  else if(k==='spkon'){snd.play('speaker',{at:[e.x,e.y+.5,e.z],vol:2.6,ref:10,wet:.7,vary:0});say(e.rail&&!e.busy?'A train is coming for them':'Speaker is on',e.rail?e.busy?'A train is already on its way':'Stay off the tracks':`They run to it for ${SPK.on} seconds`,2.2)}
+  else if(k==='spkon'){try{W.spn?.stop()}catch{}W.spn=snd.play(nextLine(),{at:[e.x,e.y+.5,e.z],vol:2.6,ref:10,wet:.7,vary:0});say(e.rail&&!e.busy?'A train is coming for them':'Speaker is on',e.rail?e.busy?'A train is already on its way':'Stay off the tracks':`They run to it for ${SPK.on} seconds`,2.2)}
   else if(k==='spkoff')snd.play('powerdn',{at:[e.x,e.y+.3,e.z],vol:.8,ref:5,rate:1.4})
   else if(k==='pack'){snd.play('pack',{vol:.9});say('Rush hour',`Five at once from the ${(e.dir*Math.cos(P.yaw)>0)?'right':'left'} tunnel`,2.6)}
   else if(k==='tray'){for(let i=0;i<3;i++)setTimeout(()=>{fx.party([e.x+(rnd()-.5)*2,e.y+rnd()*1.2,e.z+(rnd()-.5)*2]);snd.play('party',{at:[e.x,e.y,e.z],vol:.9,ref:7,rate:.9+rnd()*.4})},120+i*190)}
@@ -253,7 +255,7 @@ function world(dt){const{S,P}=core;
   const seen=new Set;for(const d of S.drops){seen.add(d.id);let o=W.dl.get(d.id);if(!o){o=new T.Group;const s=new T.Sprite(new T.SpriteMaterial({map:W.drops[d.kind],color:new T.Color(1.7,1.7,1.7)}));s.scale.setScalar(.62);const g=glow('#5dff86',1.7);g.material.opacity=.6;o.add(g,s);scene.add(o);W.dl.set(d.id,o)}o.position.set(d.x,d.y+.95+Math.sin(time*2.5)*.08,d.z);o.visible=d.t>6||Math.sin(d.t*9)>-.3}W.dl.forEach((o,id)=>{if(!seen.has(id)){scene.remove(o);W.dl.delete(id)}})
   const sn=new Set;for(const n of S.nades){sn.add(n.id);let o=W.nl.get(n.id);if(!o){o=n.spk?W.mkSpk():W.p('grenade');if(!n.spk)o.scale.setScalar(1.25);scene.add(o);W.nl.set(n.id,o)}o.position.set(n.x,n.y+.03,n.z);o.rotation.x+=dt*8;o.rotation.z+=dt*5}W.nl.forEach((o,id)=>{if(typeof id==='number'&&!sn.has(id)){scene.remove(o);W.nl.delete(id)}})
   // guns on the floor
-  {const sf=new Set;for(const d of S.floor){sf.add(d.id);let o=(W.fl||(W.fl=new Map)).get(d.id);if(!o){o=new T.Group;const g=W.g(d.g.id);g.rotation.x=1.5;g.position.y=.05;o.add(g);const s=glow('#ffd08a',.9);s.position.y=.12;s.material.opacity=.45;o.add(s);o.rotation.y=d.yaw+.5;scene.add(o);W.fl.set(d.id,o)}o.position.set(d.x,d.y,d.z);o.visible=d.t>8||Math.sin(d.t*9)>-.3}W.fl?.forEach((o,id)=>{if(!sf.has(id)){scene.remove(o);W.fl.delete(id)}})}
+  {const sf=new Set;for(const d of S.floor){sf.add(d.id);let o=(W.fl||(W.fl=new Map)).get(d.id);if(!o){o=new T.Group;const g=W.g(d.g.id);g.rotation.x=1.5;const bx=new T.Box3().setFromObject(g),m=bx.getCenter(new T.Vector3);g.position.set(-m.x,-bx.min.y+.01,-m.z);o.add(g);const s=glow('#ffd08a',1.15);s.position.y=.25;s.material.opacity=.45;o.add(s);o.gl=s;o.rotation.y=d.yaw;scene.add(o);W.fl.set(d.id,o)}o.position.set(d.x,d.y,d.z);o.gl.material.opacity=.38+.16*Math.sin(time*4);o.visible=d.t>8||Math.sin(d.t*9)>-.3}W.fl?.forEach((o,id)=>{if(!sf.has(id)){scene.remove(o);W.fl.delete(id)}})}
   // the speaker talking, with rings going out
   {const q=S.spk;if(!W.sp){W.sp=W.mkSpk();W.sp.scale.setScalar(1.35);scene.add(W.sp);W.spr=[0,1,2].map(()=>ring(.96,1,[3.2,1.7,.35]))}W.sp.visible=!!q;W.spr.forEach((m,i)=>{const k=(time*.8+i/3)%1;m.visible=!!q;if(q){m.position.set(q.x,q.y+.05,q.z);m.scale.setScalar(.3+k*2.8);m.material.opacity=(1-k)*.8}});if(q){W.sp.position.set(q.x,q.y+.01,q.z);W.sp.rotation.y=time*1.4;W.sp.rotation.z=Math.sin(time*38)*.035}}
   // the nuke rolling out
@@ -265,8 +267,8 @@ function world(dt){const{S,P}=core;
   {const w=S.zs.find(z=>z.inh>0&&z.st!=='dead');if(!W.wr){W.wr=[ring(.90,1,[4.5,.25,.12]),ring(.97,1,[4.5,.25,.12])];W.wg=glow('#fff',.5);W.wg.material.color.setRGB(5,.3,.15);scene.add(W.wg)}
     W.wr[0].visible=W.wr[1].visible=W.wg.visible=!!w;let sd='';if(w){const k=cl(1-w.inh/2.5,0,1),f=(core.floorAt(w.x,w.z)??w.y)+.05,s=Math.sin(w.yaw),c=Math.cos(w.yaw);W.wr[0].position.set(w.x,f,w.z);W.wr[0].scale.setScalar(1.15);W.wr[0].material.opacity=.55+.4*Math.sin(time*(8+k*22));W.wr[1].position.set(w.x,f,w.z);W.wr[1].scale.setScalar(1.15+(1-k)*2.6);W.wr[1].material.opacity=.9
       W.wg.position.set(w.hx+s*.17,w.hy-.07,w.hz+c*.17);W.wg.scale.setScalar(.16+k*.20+Math.sin(time*(8+k*22))*.04)
-      const v=W.wv3||(W.wv3=new T.Vector3);v.set(w.hx||w.x,w.hy||w.y+1.6,w.hz||w.z).applyMatrix4(cam.matrixWorldInverse);const x=v.x,z=v.z;v.applyMatrix4(cam.projectionMatrix);if(z>-.1||Math.abs(v.x)>.94||Math.abs(v.y)>.94)sd=x>0?'r':'l'}
-    if(shown.wa!==sd){shown.wa=sd;$('wa').hidden=!sd;$('wa').className=sd}}
+      const v=W.wv3||(W.wv3=new T.Vector3);v.set(w.hx||w.x,w.hy||w.y+1.6,w.hz||w.z).applyMatrix4(cam.matrixWorldInverse);const x=v.x,z=v.z;v.applyMatrix4(cam.projectionMatrix);if(z>-.1||Math.abs(v.x)>.94||Math.abs(v.y)>.94)sd=x>0?'r':'l';else{sd='c';const e=$('wa').style;e.left=(v.x*.5+.5)*100+'%';e.top=(.5-v.y*.5)*100+'%'}}
+    if(shown.wa!==sd){shown.wa=sd;$('wa').hidden=!sd;$('wa').className=sd;if(sd!=='c')$('wa').style.left=$('wa').style.top=''}}
   const sr=new Set;for(const n of S.rk){sr.add(n.id);let o=W.nl.get('r'+n.id);if(!o){o=glow(n.up?'#9affd0':'#ffcf70',.8);scene.add(o);W.nl.set('r'+n.id,o)}o.position.set(n.x,n.y,n.z);for(let i=0;i<3;i++)fx.add(n.x-n.dx*i*.15,n.y-n.dy*i*.15,n.z-n.dz*i*.15,(rnd()-.5)*.9,(rnd()-.5)*.9,(rnd()-.5)*.9,7,3.4+rnd()*2,.8,1,.03+rnd()*.03,.25+rnd()*.35,1,2)}W.nl.forEach((o,id)=>{if(id[0]==='r'&&!sr.has(+id.slice(1))){scene.remove(o);W.nl.delete(id)}})
   // train
   const t=S.train;W.gates(t);if(t.ph==='pass'||t.ph==='stop'){W.train.visible=true;const x=t.dir*t.x;W.train.position.x=x;W.train.rotation.y=t.dir<0?Math.PI:0;W.train.position.y=-.85+(t.v>1?Math.sin(time*31)*.006:0);L.head.position.set(x+t.dir*1.6,.5,0);L.head.target.position.set(x+t.dir*20,-.5,0);L.head.intensity=t.x<30?420:0;if(trainS?.pan)snd.pos(trainS.pan,[cl(P.x,Math.min(x,x-t.dir*TRAIN.L),Math.max(x,x-t.dir*TRAIN.L)),.8,0]);const near=t.x>-45&&t.x-TRAIN.L<45&&t.v>4;if(near)shake=Math.max(shake,cl(.55-Math.abs(P.z)/26-(P.y>2?.3:0),0,.5));if(t.v>3&&rnd()<(t.stop?.95:.4)&&Math.abs(x)<30)fx.spark([x-t.dir*rnd()*30,-.8,rnd()<.5?.75:-.75],[-t.dir*2,1,0],5,1)}
