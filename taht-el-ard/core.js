@@ -451,7 +451,7 @@ export function make(M,seed=1){
   const turn=(z,a,k)=>{let d=(a-z.yaw)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;z.yaw+=clamp(d,-k,k)}
   function strike(z,dt,d){if(z.atk>0){z.atk-=dt;if(z.hitT>0&&(z.hitT-=dt)<=0){if(z.st==='out'&&S.win[z.win].n)return;if(d<(z.boss?2.2:z.st==='out'?1.9:1.55)+(P.on?.25:0)&&Math.abs((P.base??P.y)-z.y)<1.2){if(S.t<(P.grace||0)&&!z.boss)return;P.grace=S.t+.45;if(z.role==='thief'&&!z.loot&&P.pts>=50&&!z.boss){const n=Math.min(2000,Math.max(50,Math.round(P.pts*.2/10)*10));P.pts-=n;z.loot=n;z.flee=1;z.sp=4.05;E('steal',{n,z});hurtP(8,z)}else hurtP(z.boss?60:35,z)}}}}
   // for testing
-  function cheat(k){S.cheat=true
+  function cheat(k){S.cheat=true;(S.used??={})[k]=(S.used[k]||0)+1
     if(k==='money'){P.pts+=10000;E('pts',{n:10000})}
     else if(k==='round'){if(S.skip)S.round++;else{S.skip=1;for(const z of S.zs)if(z.st!=='dead')kill(z,'nuke',[0,.3,0]);S.left=S.bossLeft=0;S.bossQ=[];S.train.want=null;if(S.train.stop)S.train.stop.n=S.train.stop.who=0}S.wait=1;E('skip',{n:S.round+1})}
     else if(k==='god')S.god=!S.god
